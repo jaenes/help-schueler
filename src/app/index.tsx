@@ -1,5 +1,5 @@
 import { Redirect } from 'expo-router';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { echteAnmeldungKonfiguriert } from '../lib/config';
 import { farben } from '../lib/theme';
@@ -13,8 +13,12 @@ export default function Anmeldung() {
 
   return (
     <View style={styles.mitte}>
-      <Text style={styles.logo}>H<Text style={{ color: farben.primary }}>e</Text>LP</Text>
-      <Text style={styles.claim}>EMPOWER STUDENTS</Text>
+      <Image
+        source={require('../../assets/help-logo.png')}
+        style={styles.logoBild}
+        resizeMode="contain"
+        accessibilityLabel="HeLP – Empower Students"
+      />
       <Text style={styles.text}>Melde dich mit deinem Schulkonto an, um deine Kompetenzentwicklung zu sehen.</Text>
 
       <Pressable
@@ -38,8 +42,7 @@ export default function Anmeldung() {
 
 const styles = StyleSheet.create({
   mitte: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12, backgroundColor: farben.weiss },
-  logo: { fontSize: 56, fontWeight: '900', color: farben.text, letterSpacing: 2 },
-  claim: { fontSize: 12, letterSpacing: 4, color: farben.textLeise, marginTop: -8 },
+  logoBild: { width: 220, height: 193, marginBottom: 8 },
   text: { textAlign: 'center', color: farben.text, fontSize: 16, maxWidth: 340, marginVertical: 16 },
   knopf: { backgroundColor: farben.primary, paddingVertical: 14, paddingHorizontal: 24, borderRadius: 10, minWidth: 260, alignItems: 'center' },
   knopfAus: { opacity: 0.5 },
