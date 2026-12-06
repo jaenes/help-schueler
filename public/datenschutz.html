@@ -1,21 +1,48 @@
 <!doctype html>
 <html lang="de">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HeLP – Datenschutz</title>
-<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#16161D}h1{color:#FE0075}.hinweis{background:#FFE3EF;padding:.75rem 1rem;border-radius:12px}</style></head>
+<style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#16161D}h1{color:#FE0075}.hinweis{background:#FFE3EF;padding:.75rem 1rem;border-radius:12px}ul{padding-left:1.2rem}</style></head>
 <body>
 <h1>Datenschutzhinweise zur App „HeLP – Mein Lernstand“</h1>
-<p class="hinweis"><strong>Entwurf</strong> – vor Veröffentlichung mit der oder dem Datenschutzbeauftragten der Schule abstimmen.</p>
-<h2>Verantwortlich</h2>
-<p>BBS II Wirtschaft &amp; Soziales Kaiserslautern, vertreten durch die Schulleitung. Kontakt der/des Datenschutzbeauftragten: [ergänzen].</p>
-<h2>Welche Daten die App anzeigt</h2>
-<p>Die App zeigt dir ausschließlich deine eigenen Daten aus dem HeLP-Verfahren: deine Kompetenzeinschätzungen (Fach, Methoden, Sozial, Personal, HeLP-Level) aus den CheckIns, deine Coaching-Einträge aus dem letzten CheckIn, deine Ordnungsdienste und deinen Status im Lernprofi-Verfahren.</p>
-<h2>Wo die Daten liegen</h2>
-<p>Alle Daten bleiben im Microsoft-365-Mandanten der Schule (SharePoint). Die App selbst speichert keine Lerndaten auf deinem Gerät. Ein Serverdienst der Schule (Azure Function im Schul-Mandanten) prüft deine Anmeldung und gibt nur deine eigenen Einträge heraus. Notizen von Lehrkräften werden nicht übertragen.</p>
-<h2>Anmeldung</h2>
-<p>Du meldest dich automatisch mit deinem Schulkonto über Microsoft Teams an. Die App erhält dabei kein Passwort.</p>
-<h2>Keine Weitergabe, kein Tracking</h2>
-<p>Die App verwendet keine Analyse-, Werbe- oder Tracking-Dienste. Die Webseite der App wird über GitHub Pages ausgeliefert; dabei verarbeitet GitHub technisch notwendige Verbindungsdaten (z.&nbsp;B. IP-Adresse). Lerndaten fließen nicht über GitHub.</p>
-<h2>Rechtsgrundlage, Speicherdauer, deine Rechte</h2>
-<p>[mit DSB ergänzen: Rechtsgrundlage nach Schulgesetz RLP / DSGVO, Löschfristen der HeLP-Daten, Auskunfts- und Berichtigungsrechte, Beschwerderecht beim LfDI Rheinland-Pfalz.]</p>
+<p class="hinweis"><strong>Entwurf, Stand 6.12.2026</strong> – vor Veröffentlichung mit der oder dem Datenschutzbeauftragten der Schule abstimmen. Stellen in [eckigen Klammern] sind noch zu ergänzen.</p>
+
+<h2>1. Verantwortlich</h2>
+<p>BBS II Wirtschaft &amp; Soziales Kaiserslautern, vertreten durch die Schulleitung, [Anschrift ergänzen].<br>
+Datenschutzbeauftragte/r der Schule: [Name, Kontakt ergänzen].</p>
+
+<h2>2. Wozu die App dient</h2>
+<p>Im HeLP-Konzept (selbstgesteuertes Lernen) führen Lehrkräfte mit dir regelmäßig CheckIns durch. Die App zeigt dir deine eigenen Ergebnisse, damit du deine Kompetenzentwicklung verfolgen und deine nächsten Schritte planen kannst. Die App zeigt nur an, sie verändert keine Daten.</p>
+
+<h2>3. Welche Daten du in der App siehst</h2>
+<ul>
+<li><strong>Aus deinen CheckIns:</strong> Datum und Nummer des CheckIns, Einschätzungen zu Fach-, Methoden-, Sozial- und Personalkompetenz, HeLP-Level, deine Reflexion (was lief gut, was willst du ändern, deine Schritte, dein Entwicklungsziel) und die Begründung der Einschätzung durch die Lehrkraft.</li>
+<li><strong>Aus dem Lernprofi-Verfahren:</strong> ob deine Ordnungsdienste 1 und 2 erledigt sind und ob ein Strike-Status besteht.</li>
+<li><strong>Von deinem Schulkonto:</strong> dein Name und deine Schul-E-Mail-Adresse, um deine Einträge zuzuordnen.</li>
+</ul>
+<p>Bemerkungen der Lehrkräfte, Unterschrift und Foto aus dem Lernprofi-Verfahren sind für dich nicht abrufbar.</p>
+
+<h2>4. Wo die Daten liegen und wer sie sieht</h2>
+<ul>
+<li>Alle Daten liegen in SharePoint-Listen im Microsoft-365-Mandanten der Schule. Es gibt keinen zusätzlichen Server und keine Kopie der Daten außerhalb des Schul-Mandanten.</li>
+<li>Die App liest die Daten direkt über die Microsoft-Schnittstelle (Microsoft Graph) mit deinen eigenen Rechten. Jeder Eintrag ist in SharePoint so freigegeben, dass ihn nur du und die HeLP-Lehrkräfte sehen können. Diese Freigaben werden beim Anlegen automatisch gesetzt.</li>
+<li>Andere Schülerinnen und Schüler können deine Einträge nicht sehen, auch nicht außerhalb der App.</li>
+<li>Die App speichert keine Lerndaten auf deinem Gerät. Die Anmeldeinformation wird nur für die Dauer der Sitzung im Browser bzw. in Teams zwischengespeichert und danach verworfen.</li>
+</ul>
+
+<h2>5. Anmeldung</h2>
+<p>In Microsoft Teams meldest du dich automatisch mit deinem Schulkonto an, im Browser über die Microsoft-Anmeldeseite. Die App erhält dein Passwort nicht. Sie fordert nur das Recht an, dein Profil und HeLP-Daten mit deinen eigenen Berechtigungen zu lesen.</p>
+
+<h2>6. Team „HeLP Lernprofis“</h2>
+<p>Wenn dein Lernprofi-Ausweis abholbereit ist, wirst du automatisch in das Team „HeLP Lernprofis“ aufgenommen und erhältst dazu eine Nachricht in Teams. Über dieses Team bekommst du Informationen rund um HeLP und Zugang zur App. [Mit DSB klären: Austritt/Entfernung aus dem Team, z. B. bei Schulabgang.]</p>
+
+<h2>7. Keine Weitergabe, kein Tracking</h2>
+<p>Die App verwendet keine Analyse-, Werbe- oder Tracking-Dienste. Die Programmdateien der App (nicht deine Daten) werden über GitHub Pages ausgeliefert. Dabei verarbeitet GitHub technisch notwendige Verbindungsdaten wie die IP-Adresse. Lerndaten fließen nicht über GitHub. [Mit DSB klären: Bewertung GitHub Pages, Anbieter mit Sitz in den USA.]</p>
+<p>Microsoft verarbeitet die Daten als Auftragsverarbeiter der Schule im Rahmen des bestehenden Microsoft-365-Vertrags. [Verweis auf die bestehende Datenschutzinformation der Schule zu Microsoft 365 ergänzen.]</p>
+
+<h2>8. Rechtsgrundlage und Speicherdauer</h2>
+<p>[Mit DSB ergänzen: Rechtsgrundlage, z. B. schulrechtliche Vorschriften in Rheinland-Pfalz in Verbindung mit Art. 6 Abs. 1 lit. e DSGVO, und die Löschfristen für CheckIns und Lernprofi-Daten.]</p>
+
+<h2>9. Deine Rechte</h2>
+<p>Du hast das Recht auf Auskunft, Berichtigung, Löschung und Einschränkung der Verarbeitung sowie auf Widerspruch, soweit die gesetzlichen Voraussetzungen vorliegen. Wende dich dazu an deine HeLP-Lehrkraft oder an die Schulleitung. Du kannst dich außerdem beim Landesbeauftragten für den Datenschutz und die Informationsfreiheit Rheinland-Pfalz beschweren. [Kontaktangaben ergänzen.]</p>
 </body>
 </html>
