@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
+import { Image, Pressable, RefreshControl, ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import { Coaching } from '../../components/Coaching';
 import { HeldKarte } from '../../components/HeldKarte';
 import { Initialen } from '../../components/Initialen';
@@ -41,12 +41,24 @@ export default function Dashboard() {
   // Spaltenzahl nach tatsächlich verfügbarer Breite (gemessen, ohne Seitenleiste)
   const spalten = inhalt >= 980 ? 3 : inhalt >= 620 ? 2 : 1;
 
+  const logo = (
+    <Image
+      source={require('../../../assets/help-logo-quer.png')}
+      style={geraet === 'handy' ? styles.logoHandy : styles.logo}
+      resizeMode="contain"
+      accessibilityLabel="HeLP – Empower Students"
+    />
+  );
+
   const kopf = (
+    <View style={{ gap: 12 }}>
+    {geraet === 'handy' && logo}
     <View style={styles.kopf}>
       <View style={{ flex: 1 }}>
         <Text style={styles.gruss}>{begruessung()}, {vorname}</Text>
         <Text style={styles.unter}>Hier ist dein Lernstand auf einen Blick.</Text>
       </View>
+      {geraet !== 'handy' && logo}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status === 'demo' ? 'Demo beenden' : 'Abmelden'}
@@ -55,6 +67,7 @@ export default function Dashboard() {
       >
         <Initialen name={daten.displayName} groesse={48} />
       </Pressable>
+    </View>
     </View>
   );
 
@@ -151,6 +164,8 @@ export default function Dashboard() {
 const styles = StyleSheet.create({
   seite: { padding: 16, gap: 16, maxWidth: 1500, width: '100%', alignSelf: 'center' },
   kopf: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8 },
+  logo: { width: 183, height: 55, marginRight: 8 },
+  logoHandy: { width: 133, height: 40 },
   gruss: { fontSize: 28, fontWeight: '900', color: farben.text },
   unter: { fontSize: 15, color: farben.textLeise, marginTop: 2 },
   raster: { flexDirection: 'row', gap: 16, alignItems: 'flex-start' },
