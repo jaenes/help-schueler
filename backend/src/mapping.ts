@@ -20,6 +20,15 @@ export const FELDER = {
     developmentGoal: 'DevelopmentGoal',
     // Anzeigename "AssessmentNote" (Begründung der Einschätzung). Interner Name laut Spaltenliste vom 06.12.: PK_Comment.
     begruendung: 'PK_Comment',
+    // Textspalte, die der Flow „HeLP CheckIn freigeben“ füllt (kleingeschriebene E-Mail des Schülers).
+    studentEmail: 'StudentEmail',
+  },
+  /** Liste „HeLP Schülerstatus“: vom Flow gepflegte Kopie ohne Bemerkungen/Unterschrift. */
+  schuelerstatus: {
+    studentEmail: 'StudentEmail',
+    ordnungsdienst1: 'Ordnungsdienst1', // Ja/Nein
+    ordnungsdienst2: 'Ordnungsdienst2', // Ja/Nein
+    strike: 'Strike', // Text
   },
   lernprofis: {
     name: 'Name', // Person -> NameLookupId
@@ -82,9 +91,29 @@ export function mappeProfil(f: Felder) {
   };
 }
 
+/** Ja/Nein-Spalte oder Datum: jeder gesetzte Wert außer false gilt als erledigt. */
+function gesetzt(v: unknown): boolean {
+  return v !== null && v !== undefined && v !== '' && v !== false;
+}
+
+export function mappeStatus(f: Felder) {
+  const F = FELDER.schuelerstatus;
+  const strike = text(f[F.strike]);
+  return {
+    ordnungsdienst1: gesetzt(f[F.ordnungsdienst1]),
+    ordnungsdienst2: gesetzt(f[F.ordnungsdienst2]),
+    strike: (STRIKES as readonly string[]).includes(strike ?? '') ? (strike as (typeof STRIKES)[number]) : null,
+  };
+}
+
+export function selectStatus(): string {
+  const { studentEmail, ...rest } = FELDER.schuelerstatus;
+  return Object.values(rest).join(',');
+}
+
 /** Felder, die überhaupt aus SharePoint gelesen werden (Datensparsamkeit: kein Coach, keine Personenspalte). */
 export function selectCheckIns(): string {
-  const { student, ...rest } = FELDER.checkIns;
+  const { student, studentEmail, ...rest } = FELDER.checkIns;
   return [...Object.values(rest), ...AUSSAGE_SPALTEN].join(',');
 }
 

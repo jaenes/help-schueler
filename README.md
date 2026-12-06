@@ -20,7 +20,7 @@ src/app/                 Bildschirme (Expo Router)
   kompetenz/[key].tsx    Erklärtexte der Kompetenzen
 src/components/          Ringe, Kacheln, Netzdiagramm, Verlauf …
 src/lib/                 Lerntyp-Logik, Datenmodell, Anmeldung (teams.web.ts), API, Modul-Register
-backend/                 Azure Function GET /api/me – liefert nur eigene Daten, ohne Lehrernotizen
+backend/                 optionale Azure Function GET /api/me (nur bei datenquelle "backend")
 teams/                   Manifest-Vorlage und Icons
 werkzeuge/teams-paket.py baut das Teams-Paket (ZIP)
 public/                  datenschutz.html (Entwurf), .nojekyll

@@ -1,5 +1,7 @@
 # HeLP Schüler-App in Teams einrichten
 
+> **Stand 06.12.2026: Variante ohne Azure ist aktiv** (`"datenquelle": "graph"` in config.json). Die App liest direkt aus SharePoint, geschützt durch Elementrechte. Einrichtung: **FLOWS-EINRICHTUNG.md**. Abschnitt 3 (Azure Function) gilt nur, wenn die Schule später ein Azure-Abo bezahlt.
+
 Die Einrichtung läuft wie bei der Methodenbox: eine Webseite auf GitHub Pages, die Teams als persönliche App anzeigt. Die Anmeldung erfolgt automatisch über das Teams-Konto.
 
 Dazu kommt eine kleine **Azure Function** im Schul-Mandanten. Sie gibt jedem Schüler nur seine eigenen CheckIns heraus, und zwar ohne Lehrernotizen.

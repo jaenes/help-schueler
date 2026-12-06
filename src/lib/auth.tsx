@@ -3,13 +3,13 @@ import * as SecureStore from 'expo-secure-store';
 import * as WebBrowser from 'expo-web-browser';
 import { createContext, ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Platform } from 'react-native';
-import { config, echteAnmeldungKonfiguriert } from './config';
+import { config, datenScopes, echteAnmeldungKonfiguriert } from './config';
 import { teamsAnmeldung, type TeamsSitzung } from './teams';
 
 WebBrowser.maybeCompleteAuthSession();
 
 const REFRESH_KEY = 'help.refreshToken';
-const SCOPES = ['openid', 'profile', 'offline_access', config.apiScope].filter(Boolean);
+const SCOPES = ['openid', 'profile', 'offline_access', ...datenScopes];
 
 /** teams = in Microsoft Teams, Anmeldung läuft automatisch über das Teams-Konto */
 type Status = 'laedt' | 'abgemeldet' | 'angemeldet' | 'demo' | 'teams';
@@ -20,7 +20,7 @@ interface AuthWert {
   anmelden: () => Promise<void>;
   demoStarten: () => void;
   abmelden: () => Promise<void>;
-  /** Gültiges Access Token für die Backend-API, im Demo-Modus null. */
+  /** Gültiges Access Token (Graph oder Backend-API, je nach Datenquelle), im Demo-Modus null. */
   holeToken: () => Promise<string | null>;
   bereit: boolean;
   inTeams: boolean;

@@ -5,7 +5,7 @@ import {
   type IPublicClientApplication,
 } from '@azure/msal-browser';
 import { app, authentication, nestedAppAuth } from '@microsoft/teams-js';
-import { config } from './config';
+import { config, datenScopes } from './config';
 
 export interface TeamsSitzung {
   holeToken: () => Promise<string>;
@@ -29,7 +29,7 @@ export async function teamsAnmeldung(): Promise<TeamsSitzung | null> {
     new Promise((_, nein) => setTimeout(() => nein(new Error('Teams antwortet nicht. Bitte die App in Teams öffnen.')), 8000)),
   ]);
   const ctx = await app.getContext();
-  const scopes = [config.apiScope];
+  const scopes = datenScopes;
 
   if (nestedAppAuth.isNAAChannelRecommended()) {
     const pca: IPublicClientApplication = await createNestablePublicClientApplication({
@@ -60,6 +60,10 @@ export async function teamsAnmeldung(): Promise<TeamsSitzung | null> {
     return { holeToken, verfahren: 'naa' };
   }
 
-  // Ältere Teams-Clients: klassisches SSO, liefert ein Token für webApplicationInfo.resource
+  // Ältere Teams-Clients: klassisches SSO liefert nur ein Token für die eigene App (webApplicationInfo).
+  // Damit kann man Graph nicht direkt aufrufen – das ginge nur über ein Backend (On-Behalf-Of).
+  if (config.datenquelle === 'graph') {
+    throw new Error('Diese Teams-Version wird nicht unterstützt. Bitte Teams aktualisieren oder die App im Browser über teams.microsoft.com öffnen.');
+  }
   return { holeToken: () => authentication.getAuthToken(), verfahren: 'sso' };
 }

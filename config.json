@@ -8,5 +8,11 @@
   "tenantId": "709f1147-c4e4-44c6-873b-7ff10cc91a75",
   "clientId": "d3d87494-0289-452b-a2ad-2be864e43598",
   "webUrl": "https://jaenes.github.io/help-schueler/",
-  "apiBaseUrl": "<https://…azurewebsites.net, nur bei Backend-Variante>"
+  "apiBaseUrl": "<https://…azurewebsites.net, nur bei datenquelle backend>",
+  "datenquelle": "graph",
+  "sharepoint": {
+    "site": "bbsiiklde.sharepoint.com:/sites/HeLP:",
+    "checkIns": "ff56d5f3-d54c-4d0c-8cc7-311301fe1ddc",
+    "schuelerstatus": "HeLP Schülerstatus"
+  }
 }

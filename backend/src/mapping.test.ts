@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mappeCheckIn, mappeProfil, odataString, selectCheckIns, zahl } from './mapping.ts';
+import { mappeCheckIn, mappeProfil, mappeStatus, odataString, selectCheckIns, zahl } from './mapping.ts';
 
 test('Zahlen aus Text mit Komma', () => {
   assert.equal(zahl('3,5'), 3.5);
@@ -43,4 +43,12 @@ test('Einzelaussagen und Begründung werden gemappt', () => {
   assert.equal(c.aussagen.FK_4, 2);
   assert.equal(c.aussagen.MK_2, null);
   assert.equal(c.begruendung, 'Arbeitet sehr selbstständig.');
+});
+
+test('Schülerstatus: Ja/Nein und Strike', () => {
+  assert.deepEqual(mappeStatus({ Ordnungsdienst1: true, Ordnungsdienst2: false, Strike: 'Strike 1' }), {
+    ordnungsdienst1: true,
+    ordnungsdienst2: false,
+    strike: 'Strike 1',
+  });
 });
