@@ -1,6 +1,5 @@
-import { Link } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useAuth } from '../lib/auth';
 import { config } from '../lib/config';
 import { farben } from '../lib/theme';
@@ -32,7 +31,7 @@ async function abfragen(token: string, liste: string, feld: string): Promise<Omi
 }
 
 export default function Pruefen() {
-  const { status, holeToken } = useAuth();
+  const { status, holeToken, anmelden, fehler: anmeldeFehler } = useAuth();
   const [ich, setIch] = useState<string>('');
   const [ergebnisse, setErgebnisse] = useState<Ergebnis[] | null>(null);
   const [fehler, setFehler] = useState<string | null>(null);
@@ -66,8 +65,11 @@ export default function Pruefen() {
     return (
       <View style={styles.seite}>
         <Text style={styles.titel}>Rechteprüfung</Text>
-        <Text style={styles.text}>Bitte zuerst anmelden und danach diese Seite erneut öffnen.</Text>
-        <Link href="/" style={styles.link}>Zur Anmeldung</Link>
+        <Text style={styles.text}>Melde dich hier mit dem Konto an, das geprüft werden soll.</Text>
+        <Pressable accessibilityRole="button" onPress={anmelden} style={styles.knopf}>
+          <Text style={styles.knopfText}>Anmelden und prüfen</Text>
+        </Pressable>
+        {anmeldeFehler && <Text style={styles.fehler}>{anmeldeFehler}</Text>}
       </View>
     );
   }
@@ -103,7 +105,8 @@ const styles = StyleSheet.create({
   titel: { fontSize: 24, fontWeight: '800', color: farben.text },
   text: { fontSize: 15, color: farben.text },
   fehler: { color: '#c62828', fontWeight: '700' },
-  link: { color: farben.primary, fontSize: 15 },
+  knopf: { backgroundColor: farben.primary, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 20, alignSelf: 'flex-start' },
+  knopfText: { color: '#fff', fontWeight: '700', fontSize: 15 },
   karte: { backgroundColor: '#fff', borderRadius: 14, padding: 16, gap: 4, borderWidth: 1, borderColor: farben.rahmen },
   liste: { fontSize: 17, fontWeight: '700', color: farben.text },
 });
