@@ -16,6 +16,12 @@ export function Coaching({ checkIn }: { checkIn?: CheckIn }) {
           <Text style={styles.antwort}>{checkIn[f.key] || '–'}</Text>
         </View>
       ))}
+      {checkIn.begruendung ? (
+        <View style={{ marginTop: 8 }}>
+          <Text style={styles.frage}>Begründung deiner Einschätzung:</Text>
+          <Text style={[styles.antwort, styles.begruendung]}>{checkIn.begruendung}</Text>
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -24,5 +30,6 @@ const styles = StyleSheet.create({
   datum: { color: farben.textLeise, fontSize: 13 },
   frage: { fontWeight: '700', color: farben.text, fontSize: 15, marginBottom: 4 },
   antwort: { backgroundColor: farben.hellgrau, padding: 12, borderRadius: 14, color: farben.text, fontSize: 15, lineHeight: 21 },
+  begruendung: { backgroundColor: '#FFF0F7', borderLeftWidth: 4, borderLeftColor: farben.primary },
   leer: { color: farben.textLeise },
 });

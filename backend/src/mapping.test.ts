@@ -30,8 +30,17 @@ test('OData-Maskierung', () => {
   assert.equal(odataString("o'brien@schule.de"), "'o''brien@schule.de'");
 });
 
-test('Lehrkraft-Notizen und Unterschrift werden nie gelesen', () => {
+test('Coach wird nie gelesen, Begründung und Einzelaussagen schon', () => {
   const alle = selectCheckIns().split(',');
-  assert.ok(!alle.includes('PK_Comment'));
   assert.ok(!alle.includes('Coach'));
+  assert.ok(alle.includes('PK_Comment'));
+  assert.ok(alle.includes('PK_1') && alle.includes('FK_4'));
+});
+
+test('Einzelaussagen und Begründung werden gemappt', () => {
+  const c = mappeCheckIn('1', { PK_1: 3, FK_4: '2', PK_Comment: 'Arbeitet sehr selbstständig.' });
+  assert.equal(c.aussagen.PK_1, 3);
+  assert.equal(c.aussagen.FK_4, 2);
+  assert.equal(c.aussagen.MK_2, null);
+  assert.equal(c.begruendung, 'Arbeitet sehr selbstständig.');
 });

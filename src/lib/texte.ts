@@ -39,3 +39,33 @@ export const COACHING_FELDER = [
   { key: 'actionSteps', titel: 'Wie mache ich das konkret?' },
   { key: 'developmentGoal', titel: 'Mein persönliches Entwicklungsziel:' },
 ] as const;
+
+/** Die 16 Aussagen aus dem CheckIn der Power App, für Schüler in Du-Form umformuliert. */
+export const AUSSAGEN: Record<string, string> = {
+  PK_1: 'Du planst deine Lernphasen selbstständig und realistisch.',
+  PK_2: 'Du setzt dir eigene Lernziele und verfolgst sie.',
+  PK_3: 'Du suchst bei Schwierigkeiten selbstständig nach Lösungen.',
+  PK_4: 'Du reflektierst regelmäßig dein Lernen und ziehst Konsequenzen.',
+  MK_1: 'Du wählst passende Methoden oder Strategien für Aufgaben aus.',
+  MK_2: 'Du nutzt geeignete Werkzeuge und Materialien sinnvoll.',
+  MK_3: 'Du kannst Informationen recherchieren, auswählen und strukturieren.',
+  MK_4: 'Du passt deine Arbeitsstrategie an, wenn etwas nicht funktioniert.',
+  SK_1: 'Du arbeitest konstruktiv und zuverlässig im Team.',
+  SK_2: 'Du hältst Absprachen und Vereinbarungen ein.',
+  SK_3: 'Du bringst eigene Beiträge und Ideen in die Gruppenarbeit ein.',
+  SK_4: 'Du unterstützt andere oder übernimmst Verantwortung im Team.',
+  FK_1: 'Du zeigst Verständnis für zentrale Fachinhalte.',
+  FK_2: 'Du verwendest Fachbegriffe korrekt.',
+  FK_3: 'Du kannst Wissen auf neue Aufgaben übertragen.',
+  FK_4: 'Du bearbeitest fachliche Aufgaben strukturiert und nachvollziehbar.',
+};
+
+/** Skala aus dem CheckIn (colScale der Power App). */
+export const SKALA: Record<number, string> = {
+  0: 'nicht erkennbar',
+  1: 'kaum erkennbar',
+  2: 'ansatzweise erkennbar',
+  3: 'überwiegend erkennbar',
+  4: 'klar und sicher erkennbar',
+  5: 'besonders stark ausgeprägt',
+};

@@ -18,6 +18,8 @@ export const FELDER = {
     changePlan: 'ChangePlan',
     actionSteps: 'ActionSteps',
     developmentGoal: 'DevelopmentGoal',
+    // Anzeigename "AssessmentNote" (Begründung der Einschätzung). Interner Name laut Spaltenliste vom 06.12.: PK_Comment.
+    begruendung: 'PK_Comment',
   },
   lernprofis: {
     name: 'Name', // Person -> NameLookupId
@@ -42,8 +44,13 @@ function text(v: unknown): string | null {
 
 const STRIKES = ['Strike 1', 'Strike 2', 'Ausweis eingezogen', 'Probezeit'] as const;
 
+/** Einzelaussagen PK_1 … FK_4 (Zahlenspalten 0–5). */
+export const AUSSAGE_SPALTEN = (['PK', 'MK', 'SK', 'FK'] as const).flatMap((b) => [1, 2, 3, 4].map((n) => `${b}_${n}`));
+
 export function mappeCheckIn(id: string, f: Felder) {
   const F = FELDER.checkIns;
+  const aussagen: Record<string, number | null> = {};
+  for (const k of AUSSAGE_SPALTEN) aussagen[k] = zahl(f[k]);
   return {
     id,
     checkInDate: text(f[F.datum]) ?? '',
@@ -59,6 +66,8 @@ export function mappeCheckIn(id: string, f: Felder) {
     changePlan: text(f[F.changePlan]),
     actionSteps: text(f[F.actionSteps]),
     developmentGoal: text(f[F.developmentGoal]),
+    begruendung: text(f[F.begruendung]),
+    aussagen,
   };
 }
 
@@ -73,10 +82,10 @@ export function mappeProfil(f: Felder) {
   };
 }
 
-/** Felder, die überhaupt aus SharePoint gelesen werden (Datensparsamkeit: keine Lehrkraft-Notizen o. Ä.). */
+/** Felder, die überhaupt aus SharePoint gelesen werden (Datensparsamkeit: kein Coach, keine Personenspalte). */
 export function selectCheckIns(): string {
   const { student, ...rest } = FELDER.checkIns;
-  return Object.values(rest).join(',');
+  return [...Object.values(rest), ...AUSSAGE_SPALTEN].join(',');
 }
 
 export function selectLernprofis(): string {
