@@ -18,6 +18,18 @@ Die Flows nutzen nur den Standard-Connector **SharePoint** (keine Premium-Lizenz
 
 ## Schritt 0: Werte nachschlagen
 
+**Erledigt am 06.12.2026.** Die HeLP-Site gehört zur Microsoft-365-Gruppe „HeLP - Kernteam“:
+
+| Gruppe | Id | Rolle in den Flows |
+|---|---|---|
+| Besitzer von HeLP - Kernteam | **3** | Vollzugriff |
+| Mitglieder von HeLP - Kernteam | **5** | Lehrkräfte, Bearbeiten |
+| Besucher von HeLP - Kernteam | 4 | wird nicht verwendet, Schüler dürfen hier nicht drin sein |
+
+Mitglieder pflegst du im Team „HeLP - Kernteam“ in Teams. **Der Flow muss unter einem Konto laufen, das Besitzer des Teams ist**, sonst darf er keine Rechte setzen.
+
+Die folgende allgemeine Beschreibung gilt nur, falls sich das einmal ändert.
+
 Öffne im Browser (als Besitzer der Site):
 
 ```
@@ -95,8 +107,8 @@ Power Automate → Erstellen → **Automatisierter Cloud-Flow**.
 
 6. **Drei HTTP-Anforderungen**, jeweils POST (Text leer):
    ```
-   _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=BESITZER_ID,roledefid=1073741829)
-   _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=LEHRKRAEFTE_ID,roledefid=1073741830)
+   _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=3,roledefid=1073741829)
+   _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=5,roledefid=1073741830)
    _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=@{body('Benutzer')?['Id']},roledefid=1073741826)
    ```
 
