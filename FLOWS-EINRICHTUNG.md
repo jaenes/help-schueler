@@ -121,23 +121,22 @@ Speichern. **Test:** Einen CheckIn mit einem Testschüler anlegen. In der Liste 
 
 ## Schritt 3: Flow 2 „HeLP Schülerstatus spiegeln“
 
+**Erledigt am 06.12.2026** (gebaut im neuen Designer, Verbindung Jans Konto). Alle HTTP-Aktionen auf die Site HeLP, Liste Schülerstatus per GUID `1c7df90f-480f-42f1-bf4f-bd4c36058c2b` (vermeidet das ü in der URI).
+
 1. **Trigger:** „Wenn ein Element erstellt oder geändert wird“, Liste `HeLP Lernprofis`.
-2. **Verfassen** `Email`: `toLower(triggerOutputs()?['body/Name/Email'])`
-3. **Elemente abrufen**, Liste `HeLP Schülerstatus`, Filterabfrage: `StudentEmail eq '@{outputs('Email')}'`, Obere Anzahl `1`.
-4. **Bedingung:** `length(body('Elemente_abrufen')?['value'])` ist gleich `0`
+2. **Email** (Verfassen): `toLower(coalesce(triggerBody()?['Name']?['Email'], triggerBody()?['Email']))`
+3. **Felder** (Verfassen):
+   `addProperty(addProperty(addProperty(addProperty(json('{}'), 'Title', coalesce(triggerBody()?['Name']?['DisplayName'], '')), 'Ordnungsdienst1', not(empty(triggerBody()?['Ordnungsdienste']))), 'Ordnungsdienst2', not(empty(triggerBody()?['Ordnungsdienst2']))), 'Strike', coalesce(triggerBody()?['Strike']?['Value'], ''))`
+4. **Vorhanden** (HTTP GET, Header `Accept: application/json;odata=nometadata`):
+   `_api/web/lists(guid'…')/items?$select=Id&$top=1&$filter=LernprofiId eq @{triggerBody()?['ID']}`
+5. **Bedingung:** `empty(body('Vorhanden')?['value'])` ist gleich `true`
+   - **Wahr (neu):**
+     - **Anlegen** (POST `…/items`, Header Accept + Content-Type nometadata), Text: `addProperty(addProperty(outputs('Felder'), 'StudentEmail', outputs('Email')), 'LernprofiId', triggerBody()?['ID'])`
+     - **Benutzer** (ensureuser wie Flow 1)
+     - **Vererbung beenden**, **Recht Besitzer** (3, Vollzugriff), **Recht Lehrkraefte** (465, Bearbeiten), **Recht Schueler** (`body('Benutzer')?['Id']`, Lesen), jeweils auf `items(@{body('Anlegen')?['Id']})`
+   - **Falsch (aktualisieren):** **Aktualisieren** (POST `…/items(@{first(body('Vorhanden')?['value'])?['Id']})`, Header `X-HTTP-Method: MERGE`, `IF-MATCH: *`, `Content-Type: application/json;odata=nometadata`), Text: `outputs('Felder')`
 
-   **Wenn ja (neu anlegen):**
-   - **Element erstellen** in `HeLP Schülerstatus`:
-     - Titel: `triggerOutputs()?['body/Name/DisplayName']`
-     - StudentEmail: `outputs('Email')`
-     - LernprofiId: `triggerOutputs()?['body/ID']`
-     - Ordnungsdienst1: `not(empty(triggerOutputs()?['body/Ordnungsdienste']))`
-     - Ordnungsdienst2: `not(empty(triggerOutputs()?['body/Ordnungsdienst2']))`
-     - Strike: `triggerOutputs()?['body/Strike/Value']`
-   - Danach die Schritte 3, 5 und 6 aus Flow 1, aber mit Liste `HeLP Schülerstatus` und der ID aus „Element erstellen“ (`body('Element_erstellen')?['ID']`).
-
-   **Wenn nein (aktualisieren):**
-   - **Element aktualisieren** in `HeLP Schülerstatus`, ID: `first(body('Elemente_abrufen')?['value'])?['ID']`, Felder wie oben (ohne StudentEmail/LernprofiId).
+Hinweis: Der Abgleich läuft über `LernprofiId`. Wird im Lernprofi später die Person geändert, bleiben die Rechte des alten Schülers am Schülerstatus-Eintrag bestehen. Dann den Eintrag in „HeLP Schülerstatus“ löschen und das Lernprofi einmal speichern.
 
 **Test:** Beim Testschüler in der Lehrer-App einen Ordnungsdienst eintragen. In „HeLP Schülerstatus“ erscheint ein Eintrag, Zugriff nur Besitzer, Lehrkräfte, Testschüler.
 
