@@ -29,6 +29,8 @@ export const config = {
   sharepoint: datei.sharepoint,
   tenantId: wert(process.env.EXPO_PUBLIC_TENANT_ID, datei.tenantId),
   clientId,
+  /** Adresse der Web-App, zugleich Redirect-URI der Browser-Anmeldung (in Entra als SPA eingetragen) */
+  webUrl,
   /** Eine Entra-App für alles: App-ID-URI api://<host>/<clientId>, Scope access_as_user (Teams-Konvention) */
   apiScope: wert(process.env.EXPO_PUBLIC_API_SCOPE, clientId && host ? `api://${host}/${clientId}/access_as_user` : ''),
   apiBaseUrl: wert(process.env.EXPO_PUBLIC_API_BASE_URL, datei.apiBaseUrl),

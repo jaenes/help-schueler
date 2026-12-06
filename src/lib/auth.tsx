@@ -44,7 +44,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const discovery = AuthSession.useAutoDiscovery(
     `https://login.microsoftonline.com/${config.tenantId || 'common'}/v2.0`,
   );
-  const redirectUri = AuthSession.makeRedirectUri({ scheme: 'helpschueler', path: 'auth' });
+  // Im Browser zurück auf die App-Startseite (exakt so in Entra eingetragen). makeRedirectUri
+  // würde auf GitHub Pages den Pfad /help-schueler verlieren (https://jaenes.github.io/auth).
+  const redirectUri =
+    Platform.OS === 'web' && config.webUrl
+      ? config.webUrl
+      : AuthSession.makeRedirectUri({ scheme: 'helpschueler', path: 'auth' });
   const [request, , promptAsync] = AuthSession.useAuthRequest(
     { clientId: config.clientId || 'demo', scopes: SCOPES, redirectUri, usePKCE: true },
     discovery,
