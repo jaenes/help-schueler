@@ -33,7 +33,7 @@ export function KompetenzKachel({ k, wert, delta }: { k: Kompetenz; wert: number
 
 const styles = StyleSheet.create({
   kachel: {
-    flexGrow: 1, flexBasis: 138, flexDirection: 'row', alignItems: 'center', gap: 10,
+    flexGrow: 1, flexBasis: '40%', minWidth: 138, flexDirection: 'row', alignItems: 'center', gap: 10,
     backgroundColor: farben.weiss, borderRadius: 22, padding: 12, ...schatten,
   },
   name: { color: farben.textLeise, fontSize: 13, fontWeight: '600' },
