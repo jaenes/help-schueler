@@ -4,7 +4,7 @@
   "version": "{{VERSION}}",
   "id": "{{APP_ID}}",
   "developer": {
-    "name": "BBS II Wirtschaft & Soziales Kaiserslautern",
+    "name": "BBS II Kaiserslautern",
     "websiteUrl": "{{WEB_URL}}",
     "privacyUrl": "{{WEB_URL}}datenschutz.html",
     "termsOfUseUrl": "{{WEB_URL}}datenschutz.html"
