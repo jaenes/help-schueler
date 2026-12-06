@@ -5,8 +5,8 @@
     "name": "HeLP",
     "nameLang": "HeLP – Mein Lernstand"
   },
-  "tenantId": "<Verzeichnis-ID der BBS II>",
-  "clientId": "<Anwendungs-ID der Entra-App „HeLP Schüler“>",
+  "tenantId": "709f1147-c4e4-44c6-873b-7ff10cc91a75",
+  "clientId": "d3d87494-0289-452b-a2ad-2be864e43598",
   "webUrl": "https://jaenes.github.io/help-schueler/",
   "apiBaseUrl": "<https://…azurewebsites.net, nur bei Backend-Variante>"
 }
