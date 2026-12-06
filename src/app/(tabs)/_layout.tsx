@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect, Tabs } from 'expo-router';
-import { Pressable, Text } from 'react-native';
+import { BottomTabBar } from 'expo-router/tabs';
+import { Image, Pressable, Text, View } from 'react-native';
 import { useAuth } from '../../lib/auth';
 import { seitenleisteBreite, useGeraet } from '../../lib/layout';
 import { MODULE } from '../../lib/module';
@@ -14,6 +15,24 @@ export default function TabLayout() {
   const breit = geraet !== 'handy';
   return (
     <Tabs
+      // Tablet/PC: HeLP-Logo oben in der Seitenleiste, Navigation darunter
+      tabBar={(props) =>
+        breit ? (
+          <View style={{ width: seitenleisteBreite(geraet), backgroundColor: '#fff', borderRightWidth: 1, borderRightColor: farben.rahmen }}>
+            <Image
+              source={require('../../../assets/help-logo-quer.png')}
+              style={{ width: seitenleisteBreite(geraet) - 48, height: (seitenleisteBreite(geraet) - 48) * 160 / 704, marginTop: 28, marginBottom: 12, marginHorizontal: 24 }}
+              resizeMode="contain"
+              accessibilityLabel="HeLP – Empower Students"
+            />
+            <View style={{ flex: 1 }}>
+              <BottomTabBar {...props} />
+            </View>
+          </View>
+        ) : (
+          <BottomTabBar {...props} />
+        )
+      }
       screenOptions={{
         tabBarActiveTintColor: farben.primary,
         tabBarInactiveTintColor: farben.textLeise,
@@ -22,7 +41,7 @@ export default function TabLayout() {
         tabBarVariant: breit ? 'material' : 'uikit',
         tabBarLabelPosition: breit ? 'beside-icon' : 'below-icon',
         tabBarStyle: breit
-          ? { width: seitenleisteBreite(geraet), minWidth: seitenleisteBreite(geraet), maxWidth: seitenleisteBreite(geraet), paddingTop: 24, borderRightColor: farben.rahmen }
+          ? { width: seitenleisteBreite(geraet), minWidth: seitenleisteBreite(geraet), maxWidth: seitenleisteBreite(geraet), paddingTop: 8, borderRightWidth: 0 }
           : { height: 64, paddingTop: 6, borderTopColor: farben.rahmen },
         tabBarActiveBackgroundColor: breit ? farben.primaryZart : undefined,
         tabBarItemStyle: breit ? { borderRadius: 14, marginHorizontal: 10, marginVertical: 2 } : undefined,

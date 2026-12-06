@@ -44,7 +44,7 @@ export default function Dashboard() {
   const logo = (
     <Image
       source={require('../../../assets/help-logo-quer.png')}
-      style={geraet === 'handy' ? styles.logoHandy : styles.logo}
+      style={styles.logoHandy}
       resizeMode="contain"
       accessibilityLabel="HeLP – Empower Students"
     />
@@ -58,7 +58,6 @@ export default function Dashboard() {
         <Text style={styles.gruss}>{begruessung()}, {vorname}</Text>
         <Text style={styles.unter}>Hier ist dein Lernstand auf einen Blick.</Text>
       </View>
-      {geraet !== 'handy' && logo}
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={status === 'demo' ? 'Demo beenden' : 'Abmelden'}
@@ -164,7 +163,6 @@ export default function Dashboard() {
 const styles = StyleSheet.create({
   seite: { padding: 16, gap: 16, maxWidth: 1500, width: '100%', alignSelf: 'center' },
   kopf: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingTop: 8 },
-  logo: { width: 183, height: 55, marginRight: 8 },
   logoHandy: { width: 133, height: 40 },
   gruss: { fontSize: 28, fontWeight: '900', color: farben.text },
   unter: { fontSize: 15, color: farben.textLeise, marginTop: 2 },
