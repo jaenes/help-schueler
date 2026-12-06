@@ -23,10 +23,13 @@ Die Flows nutzen nur den Standard-Connector **SharePoint** (keine Premium-Lizenz
 | Gruppe | Id | Rolle in den Flows |
 |---|---|---|
 | Besitzer von HeLP - Kernteam | **3** | Vollzugriff |
-| Mitglieder von HeLP - Kernteam | **5** | Lehrkräfte, Bearbeiten |
+| **HeLP Lehrkräfte** | **465** | Lehrkräfte, Bearbeiten. Mitglieder: Teams „HeLP - Kernteam“ und „HeLP Support“. Keine eigene Berechtigungsstufe auf der Site. |
+| Mitglieder von HeLP - Kernteam | 5 | erbt weiter Bearbeiten auf der Site |
 | Besucher von HeLP - Kernteam | 4 | wird nicht verwendet, Schüler dürfen hier nicht drin sein |
 
-Mitglieder pflegst du im Team „HeLP - Kernteam“ in Teams. **Der Flow muss unter einem Konto laufen, das Besitzer des Teams ist**, sonst darf er keine Rechte setzen.
+Wer nach der Fortbildung ins Team „HeLP Support“ kommt, sieht damit automatisch alle CheckIns. Für die übrige Lehrer-App (andere Listen) braucht die Gruppe später „Bearbeiten“ auf der Site.
+
+Stand 06.12.2026: Schüler haben **nirgends** Zugriff auf die HeLP-Site (Site, CheckIns, Lernprofis, Help_StudentCheckinView geprüft). Schritt 6 ist damit nur eine Kontrolle. **Der Flow muss unter einem Konto laufen, das Besitzer des Teams ist**, sonst darf er keine Rechte setzen.
 
 Die folgende allgemeine Beschreibung gilt nur, falls sich das einmal ändert.
 
@@ -69,7 +72,7 @@ Berechtigungsstufen (fest in SharePoint):
 | `Ordnungsdienst2` | Ja/Nein, Standard Nein |
 | `Strike` | Eine Textzeile |
 
-Listeneinstellungen → Berechtigungen → **Vererbung beenden** → alle Gruppen außer Besitzer und Lehrkräfte entfernen.
+Listeneinstellungen → Berechtigungen für diese Liste → **Eindeutige Berechtigungen** (Vererbung beenden) → Besucher-Gruppe entfernen → **Berechtigungen erteilen** → `HeLP Lehrkräfte` mit „Bearbeiten“ (E-Mail-Einladung abwählen).
 
 ---
 
@@ -108,7 +111,7 @@ Power Automate → Erstellen → **Automatisierter Cloud-Flow**.
 6. **Drei HTTP-Anforderungen**, jeweils POST (Text leer):
    ```
    _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=3,roledefid=1073741829)
-   _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=5,roledefid=1073741830)
+   _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=465,roledefid=1073741830)
    _api/web/lists/getbytitle('HeLP CheckIns')/items(@{triggerOutputs()?['body/ID']})/roleassignments/addroleassignment(principalid=@{body('Benutzer')?['Id']},roledefid=1073741826)
    ```
 
