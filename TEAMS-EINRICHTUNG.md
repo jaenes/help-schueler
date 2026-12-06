@@ -7,7 +7,7 @@ Dazu kommt eine kleine **Azure Function** im Schul-Mandanten. Sie gibt jedem Sch
 ```
 Teams (persönliche App „HeLP“)
   └─ lädt https://jaenes.github.io/help-schueler/?teams=1   (GitHub Pages)
-       ├─ Anmeldung: Teams-Konto (Entra-App „HeLP Schüler“, Nested App Authentication)
+       ├─ Anmeldung: Teams-Konto (Entra-App „HeLP App“, Nested App Authentication)
        └─ GET /api/me → Azure Function (Schul-Mandant)
              └─ Graph, App-Berechtigung Sites.Selected → SharePoint /sites/HeLP
                   ├─ HeLP CheckIns    (nur eigene Einträge, nur freigegebene Spalten)
@@ -23,10 +23,10 @@ Teams (persönliche App „HeLP“)
 
 > Heißt das Repository anders, müssen `experiments.baseUrl` in `app.json` und `webUrl` in `config.json` angepasst werden.
 
-## 2. Entra-App „HeLP Schüler“ (eine Registrierung für alles)
+## 2. Entra-App „HeLP App“ (eine Registrierung für alles)
 
 Entra Admin Center → App-Registrierungen → **Neue Registrierung**:
-- **Name:** HeLP Schüler. **Kontotyp:** nur dieses Verzeichnis.
+- **Name:** HeLP App. **Kontotyp:** nur dieses Verzeichnis.
 
 Danach:
 1. **Authentifizierung → Plattform hinzufügen → Single-Page-Anwendung** mit diesen Umleitungs-URIs:
@@ -39,7 +39,7 @@ Danach:
      - `1fec8e78-bce4-4aaf-ab1b-5451cc387264` (Teams Desktop/Mobil)
      - `5e3ce6c0-2b1f-4285-8d4b-75ee78787346` (Teams Web)
 3. **Manifest:** `"requestedAccessTokenVersion": 2` setzen.
-4. **API-Berechtigungen:** `HeLP Schüler → access_as_user` hinzufügen und die **Administratorzustimmung** erteilen. Dann sehen die Schüler keinen Zustimmungsdialog.
+4. **API-Berechtigungen:** `HeLP App → access_as_user` hinzufügen und die **Administratorzustimmung** erteilen. Dann sehen die Schüler keinen Zustimmungsdialog.
 5. Die Anwendungs-ID und die Verzeichnis-ID in `config.json` eintragen (`clientId`, `tenantId`).
 
 ## 3. Azure Function (Ordner `backend/`)
@@ -47,7 +47,7 @@ Danach:
 1. Eine Function App anlegen: Node 22, Verbrauchsplan, Region Westeuropa oder Deutschland. **Personendaten bleiben im Schul-Mandanten.**
 2. `backend/` bereitstellen (VS Code, Erweiterung „Azure Functions“ → Deploy).
 3. Unter **Umgebungsvariablen** die Werte aus `backend/local.settings.example.json` eintragen:
-   - `API_CLIENT_ID` = Anwendungs-ID von „HeLP Schüler“
+   - `API_CLIENT_ID` = Anwendungs-ID von „HeLP App“
    - `API_SCOPE` = `access_as_user`
    - `SITE_ID`, `LIST_CHECKINS` und `LIST_LERNPROFIS` sind schon passend ausgefüllt.
 4. **CORS:** `https://jaenes.github.io` eintragen.
@@ -63,7 +63,7 @@ Danach:
 7. Leserecht **nur auf die HeLP-Site** geben (Graph Explorer, als SharePoint-Admin):
    ```http
    POST https://graph.microsoft.com/v1.0/sites/bbsiiklde.sharepoint.com:/sites/HeLP:/permissions
-   { "roles": ["read"], "grantedToIdentities": [{ "application": { "id": "<appId der verwalteten Identität>", "displayName": "HeLP Schüler API" } }] }
+   { "roles": ["read"], "grantedToIdentities": [{ "application": { "id": "<appId der verwalteten Identität>", "displayName": "HeLP App API" } }] }
    ```
 8. Die Adresse der Function App in `config.json` als `apiBaseUrl` eintragen und pushen.
 
