@@ -1,0 +1,37 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mappeCheckIn, mappeProfil, odataString, selectCheckIns, zahl } from './mapping.ts';
+
+test('Zahlen aus Text mit Komma', () => {
+  assert.equal(zahl('3,5'), 3.5);
+  assert.equal(zahl(4), 4);
+  assert.equal(zahl(''), null);
+  assert.equal(zahl('abc'), null);
+});
+
+test('CheckIn-Mapping', () => {
+  const c = mappeCheckIn('7', { CheckInDate: '2026-12-01T00:00:00Z', CheckInSequence: 5, Fach: '3,5', HeLP_Level: 3.7, GoodLearniing: 'gut' });
+  assert.equal(c.fach, 3.5);
+  assert.equal(c.helpLevel, 3.7);
+  assert.equal(c.methoden, null);
+  assert.equal(c.goodLearning, 'gut');
+});
+
+test('Profil: unbekannter Strike-Wert wird ignoriert', () => {
+  const p = mappeProfil({ Ordnungsdienste: '2026-10-01T00:00:00Z', Strike: 'Irgendwas' });
+  assert.deepEqual(p, { ordnungsdienst1: true, ordnungsdienst2: false, strike: null });
+});
+
+test('Personenspalte wird nicht mitgelesen', () => {
+  assert.ok(!selectCheckIns().split(',').includes('Student'));
+});
+
+test('OData-Maskierung', () => {
+  assert.equal(odataString("o'brien@schule.de"), "'o''brien@schule.de'");
+});
+
+test('Lehrkraft-Notizen und Unterschrift werden nie gelesen', () => {
+  const alle = selectCheckIns().split(',');
+  assert.ok(!alle.includes('PK_Comment'));
+  assert.ok(!alle.includes('Coach'));
+});

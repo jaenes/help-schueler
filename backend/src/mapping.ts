@@ -1,0 +1,90 @@
+/**
+ * Interne SharePoint-Spaltennamen – am 06.12.2026 aus der HeLP-Site ausgelesen.
+ * Achtung: Interne Namen weichen teils vom Anzeigenamen ab (Tippfehler/Umbenennungen bleiben intern erhalten).
+ */
+export const FELDER = {
+  checkIns: {
+    student: 'Student', // Person -> Graph liefert StudentLookupId
+    datum: 'CheckInDate',
+    sequenz: 'CheckInSequence',
+    fach: 'Fach',
+    methoden: 'Methoden',
+    sozial: 'Sozial',
+    personal: 'Personal',
+    helpLevel: 'HeLP_Level',
+    goodLearning: 'GoodLearniing', // sic! interner Name mit doppeltem i
+    keepDoing: 'KeepDoing',
+    challenges: 'Challenges',
+    changePlan: 'ChangePlan',
+    actionSteps: 'ActionSteps',
+    developmentGoal: 'DevelopmentGoal',
+  },
+  lernprofis: {
+    name: 'Name', // Person -> NameLookupId
+    ordnungsdienst1: 'Ordnungsdienste', // Anzeigename "Ordnungsdienst 1", Datum
+    ordnungsdienst2: 'Ordnungsdienst2', // Anzeigename "Ordnungsdienst 2", Datum
+    strike: 'Strike', // Auswahl
+  },
+} as const;
+
+type Felder = Record<string, unknown>;
+
+/** SharePoint liefert Zahlen je nach Spaltentyp als number oder Text ("3,5"). */
+export function zahl(v: unknown): number | null {
+  if (v === null || v === undefined || v === '') return null;
+  const n = typeof v === 'number' ? v : Number(String(v).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+}
+
+function text(v: unknown): string | null {
+  return v === null || v === undefined || v === '' ? null : String(v);
+}
+
+const STRIKES = ['Strike 1', 'Strike 2', 'Ausweis eingezogen', 'Probezeit'] as const;
+
+export function mappeCheckIn(id: string, f: Felder) {
+  const F = FELDER.checkIns;
+  return {
+    id,
+    checkInDate: text(f[F.datum]) ?? '',
+    sequence: zahl(f[F.sequenz]) ?? 0,
+    fach: zahl(f[F.fach]),
+    methoden: zahl(f[F.methoden]),
+    sozial: zahl(f[F.sozial]),
+    personal: zahl(f[F.personal]),
+    helpLevel: zahl(f[F.helpLevel]),
+    goodLearning: text(f[F.goodLearning]),
+    keepDoing: text(f[F.keepDoing]),
+    challenges: text(f[F.challenges]),
+    changePlan: text(f[F.changePlan]),
+    actionSteps: text(f[F.actionSteps]),
+    developmentGoal: text(f[F.developmentGoal]),
+  };
+}
+
+export function mappeProfil(f: Felder) {
+  const F = FELDER.lernprofis;
+  const strike = text(f[F.strike]);
+  return {
+    // Power App prüft nur !IsBlank(...) – jeder Wert gilt als "erledigt"
+    ordnungsdienst1: f[F.ordnungsdienst1] !== null && f[F.ordnungsdienst1] !== undefined && f[F.ordnungsdienst1] !== '',
+    ordnungsdienst2: f[F.ordnungsdienst2] !== null && f[F.ordnungsdienst2] !== undefined && f[F.ordnungsdienst2] !== '',
+    strike: (STRIKES as readonly string[]).includes(strike ?? '') ? (strike as (typeof STRIKES)[number]) : null,
+  };
+}
+
+/** Felder, die überhaupt aus SharePoint gelesen werden (Datensparsamkeit: keine Lehrkraft-Notizen o. Ä.). */
+export function selectCheckIns(): string {
+  const { student, ...rest } = FELDER.checkIns;
+  return Object.values(rest).join(',');
+}
+
+export function selectLernprofis(): string {
+  const { name, ...rest } = FELDER.lernprofis;
+  return Object.values(rest).join(',');
+}
+
+/** OData-String sicher maskieren (verhindert Filter-Injection über E-Mail-Adressen mit '). */
+export function odataString(s: string): string {
+  return `'${s.replace(/'/g, "''")}'`;
+}

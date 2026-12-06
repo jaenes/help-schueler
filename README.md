@@ -1,0 +1,58 @@
+# HeLP Schüler-App
+
+Die App zeigt Schülerinnen und Schülern ihr HeLP-Profil: HeLP-Level, die vier Kompetenzen, den Verlauf, das Coaching sowie Ordnungsdienste und Strike-Status. Die Daten kommen aus den SharePoint-Listen **HeLP CheckIns** und **HeLP Lernprofis**.
+
+**Bereitstellung wie bei der Methodenbox:** Die App ist eine Webseite auf GitHub Pages. Teams zeigt sie als persönliche App an, angemeldet wird automatisch über das Teams-Konto. Das Layout passt sich an Handy, Tablet und PC an.
+
+Weil der Code auf Expo/React Native basiert, kann daraus später ohne Neubau auch eine iOS- und Android-App für die Stores entstehen.
+
+![Vorschau auf PC, Tablet und Handy](docs/vorschau.png)
+
+→ **Einrichtung Schritt für Schritt: [TEAMS-EINRICHTUNG.md](TEAMS-EINRICHTUNG.md)**
+
+## Aufbau
+
+```
+config.json              Mandant, App-ID, Web-Adresse, API-Adresse (zentrale Einstellungen)
+src/app/                 Bildschirme (Expo Router)
+  index.tsx              Start/Anmeldung (Teams: automatisch, ?demo=1: Testdaten)
+  (tabs)/                Module: Dashboard, Coaching (nur Handy), Prozessreflexion, Selbstorganisation
+  kompetenz/[key].tsx    Erklärtexte der Kompetenzen
+src/components/          Ringe, Kacheln, Netzdiagramm, Verlauf …
+src/lib/                 Lerntyp-Logik, Datenmodell, Anmeldung (teams.web.ts), API, Modul-Register
+backend/                 Azure Function GET /api/me – liefert nur eigene Daten, ohne Lehrernotizen
+teams/                   Manifest-Vorlage und Icons
+werkzeuge/teams-paket.py baut das Teams-Paket (ZIP)
+public/                  datenschutz.html (Entwurf), .nojekyll
+.github/workflows/       automatische Veröffentlichung auf GitHub Pages
+```
+
+## Lokal arbeiten
+
+```bash
+npm install
+npx expo start --web     # im Browser öffnen, mit ?demo=1 erscheinen die Testdaten
+npm test                 # Lerntyp-Logik
+npx tsc --noEmit         # Typprüfung
+cd backend && npm install && npm test   # Spalten-Mapping des Backends
+```
+
+## Neues Modul hinzufügen (z. B. Prozessreflexion)
+
+1. Den Bildschirm in `src/app/(tabs)/<name>.tsx` anlegen.
+2. Das Modul in `src/lib/module.ts` eintragen. Den Eintrag `inVorbereitung` dabei entfernen.
+3. Sollen Schüler dabei Daten **schreiben**, braucht das Backend einen eigenen Endpunkt, und die Function bekommt Schreibrechte (Sites.Selected `write`).
+
+## Datenschutz – technische Maßnahmen
+
+- Die Webseite hat keinen direkten Zugriff auf SharePoint. Sie bekommt nur ein Token für die eigene API.
+- Das Backend ermittelt die Person **ausschließlich aus dem signierten Token** und liest nur die Spalten, die angezeigt werden. AssessmentNote, Coach, Bemerkungen und Unterschrift werden nie übertragen, ein Test stellt das sicher.
+- Lerndaten werden nicht auf dem Gerät gespeichert. Es gibt kein Tracking und keine personenbezogenen Daten im Log.
+- Die Personendaten bleiben im Schul-Mandanten. GitHub liefert nur den Programmcode aus.
+
+## Offene Punkte
+
+- Das Backend ist noch nicht mit dem echten Mandanten getestet. Die Spaltennamen sind geprüft, die Abfrage der „User Information List“ noch nicht.
+- Die Anmeldung über Teams ist nach Microsoft-Doku umgesetzt (Nested App Authentication mit Rückfall auf klassisches Teams-SSO). Getestet werden kann sie erst mit der echten App-Registrierung.
+- Die Kompetenz-Icons sind Platzhalter, die SVGs aus der Power App fehlen noch.
+- `datenschutz.html` muss mit dem Datenschutzbeauftragten abgestimmt werden.

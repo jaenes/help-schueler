@@ -1,0 +1,14 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "TENANT_ID": "<Verzeichnis-ID der Schule>",
+    "API_CLIENT_ID": "<Anwendungs-ID der Entra-App HeLP Schüler>",
+    "API_SCOPE": "access_as_user",
+    "SITE_ID": "bbsiiklde.sharepoint.com:/sites/HeLP:",
+    "LIST_CHECKINS": "ff56d5f3-d54c-4d0c-8cc7-311301fe1ddc",
+    "LIST_LERNPROFIS": "4ad9833e-6352-44d0-a7da-2df2e152112c",
+    "ALLOWED_ORIGINS": "https://jaenes.github.io"
+  }
+}

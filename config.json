@@ -1,0 +1,12 @@
+{
+  "teams": {
+    "version": "1.0.0",
+    "appId": "5c17b43d-4214-4c08-b030-a2bc843ef734",
+    "name": "HeLP",
+    "nameLang": "HeLP – Mein Lernstand"
+  },
+  "tenantId": "<Verzeichnis-ID der BBS II>",
+  "clientId": "<Anwendungs-ID der Entra-App „HeLP Schüler“>",
+  "webUrl": "https://jaenes.github.io/help-schueler/",
+  "apiBaseUrl": "<https://…azurewebsites.net, nur bei Backend-Variante>"
+}

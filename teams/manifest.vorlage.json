@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.28/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.28",
+  "version": "{{VERSION}}",
+  "id": "{{APP_ID}}",
+  "developer": {
+    "name": "BBS II Wirtschaft & Soziales Kaiserslautern",
+    "websiteUrl": "{{WEB_URL}}",
+    "privacyUrl": "{{WEB_URL}}datenschutz.html",
+    "termsOfUseUrl": "{{WEB_URL}}datenschutz.html"
+  },
+  "name": { "short": "{{NAME}}", "full": "{{NAME_LANG}}" },
+  "description": {
+    "short": "Dein HeLP-Lernstand: Kompetenzen, Entwicklung und Coaching.",
+    "full": "Zeigt Schülerinnen und Schülern ihr HeLP-Profil: HeLP-Level, Fach-, Methoden-, Sozial- und Personalkompetenz, die Entwicklung über alle CheckIns und das Coaching aus dem letzten CheckIn. Jede Person sieht ausschließlich ihre eigenen Daten."
+  },
+  "icons": { "color": "color.png", "outline": "outline.png" },
+  "accentColor": "#FE0075",
+  "staticTabs": [
+    {
+      "entityId": "help-dashboard",
+      "name": "Mein HeLP",
+      "contentUrl": "{{WEB_URL}}?teams=1",
+      "websiteUrl": "{{WEB_URL}}",
+      "scopes": ["personal"]
+    },
+    { "entityId": "about", "scopes": ["personal"] }
+  ],
+  "permissions": ["identity"],
+  "validDomains": ["{{HOST}}"],
+  "webApplicationInfo": {
+    "id": "{{CLIENT_ID}}",
+    "resource": "api://{{HOST}}/{{CLIENT_ID}}"
+  }
+}
