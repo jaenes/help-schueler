@@ -1,6 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Ablage } from '../../components/orga/Ablage';
 import { AufgabeBearbeiten, type Bearbeitung } from '../../components/orga/AufgabeBearbeiten';
 import { Hinweis, Knopf, Segmente } from '../../components/orga/gemeinsam';
 import { Kanban } from '../../components/orga/Kanban';
@@ -21,16 +22,18 @@ export default function Selbstorganisation() {
   const [bearbeitung, setBearbeitung] = useState<Bearbeitung | null>(null);
   const heute = isoTag(new Date());
 
+  // Board, Matrix, Kalender und Zähler zeigen nur aktive Aufgaben; der Rest liegt eingeklappt in der Ablage
+  const aktiv = useMemo(() => p.aufgaben.filter((a) => a.bereich === 'aktiv'), [p.aufgaben]);
   const zahlen = useMemo(() => {
-    const offen = p.aufgaben.filter((a) => a.spalte !== 'erledigt');
+    const offen = aktiv.filter((a) => a.spalte !== 'erledigt');
     return {
       heute: offen.filter((a) => a.faellig === heute).length,
       // "Erledigt" geschoben, aber in Teams nicht abgegeben, zählt weiter als offen
-      ueberfaellig: p.aufgaben.filter((a) => (a.spalte !== 'erledigt' || nichtAbgegeben(a)) && a.faellig !== null && a.faellig < heute).length,
+      ueberfaellig: aktiv.filter((a) => (a.spalte !== 'erledigt' || nichtAbgegeben(a)) && a.faellig !== null && a.faellig < heute).length,
       ohnePrio: offen.filter((a) => quadrant(a) === null).length,
       sofort: offen.filter((a) => quadrant(a) === 'A').length,
     };
-  }, [p.aufgaben, heute]);
+  }, [aktiv, heute]);
 
   if (p.laedt && !p.aufgaben.length) return <Laden />;
 
@@ -74,18 +77,20 @@ export default function Selbstorganisation() {
         />
 
         {ansicht === 'board' ? (
-          <Kanban aufgaben={p.aufgaben} heute={heute} geraet={geraet} onOeffnen={(a) => setBearbeitung({ art: 'vorhanden', aufgabe: a })} onVerschieben={p.verschieben} />
+          <Kanban aufgaben={aktiv} heute={heute} geraet={geraet} onOeffnen={(a) => setBearbeitung({ art: 'vorhanden', aufgabe: a })} onVerschieben={p.verschieben} />
         ) : ansicht === 'matrix' ? (
           <Matrix
-            aufgaben={p.aufgaben}
+            aufgaben={aktiv}
             heute={heute}
             geraet={geraet}
             onOeffnen={(a) => setBearbeitung({ art: 'vorhanden', aufgabe: a })}
             onPriorisieren={(id, w, d) => p.priorisieren(id, w, d)}
           />
         ) : (
-          <Wochenkalender aufgaben={p.aufgaben} heute={heute} geraet={geraet} onOeffnen={(a) => setBearbeitung({ art: 'vorhanden', aufgabe: a })} />
+          <Wochenkalender aufgaben={aktiv} heute={heute} geraet={geraet} onOeffnen={(a) => setBearbeitung({ art: 'vorhanden', aufgabe: a })} />
         )}
+
+        <Ablage aufgaben={p.aufgaben} heute={heute} onOeffnen={(a) => setBearbeitung({ art: 'vorhanden', aufgabe: a })} onVerwerfen={p.verwerfen} />
 
         {!p.aufgaben.length && !p.laedt ? (
           <View style={styles.leer}>
@@ -103,6 +108,7 @@ export default function Selbstorganisation() {
         onSchliessen={() => setBearbeitung(null)}
         onUebernehmen={p.uebernehmen}
         onLoeschen={p.loesche}
+        onVerwerfen={p.verwerfen}
       />
     </>
   );
