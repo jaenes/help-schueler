@@ -1,6 +1,6 @@
 /** Native Plattformen (iOS/Android): Teams gibt es hier nicht – siehe teams.web.ts. */
 export interface TeamsSitzung {
-  holeToken: () => Promise<string>;
+  holeToken: (scopes?: string[]) => Promise<string>;
   verfahren: 'naa' | 'sso';
 }
 
