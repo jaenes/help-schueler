@@ -1,5 +1,6 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
-import { useMemo, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ablage } from '../../components/orga/Ablage';
 import { AufgabeBearbeiten, type Bearbeitung } from '../../components/orga/AufgabeBearbeiten';
@@ -9,6 +10,7 @@ import { Matrix } from '../../components/orga/Matrix';
 import { Wochenkalender } from '../../components/orga/Wochenkalender';
 import { Laden } from '../../components/Zustand';
 import { useGeraet } from '../../lib/layout';
+import { waehleSpruch } from '../../lib/motivation';
 import { isoTag, nichtAbgegeben, quadrant } from '../../lib/planung';
 import { usePlanung, type SpeicherStatus, type Speicherort } from '../../lib/usePlanung';
 import { farben } from '../../lib/theme';
@@ -35,6 +37,21 @@ export default function Selbstorganisation() {
     };
   }, [aktiv, heute]);
 
+  // Bei jedem Öffnen der Seite ein neuer Spruch, passend zur Lage
+  const [spruch, setSpruch] = useState<string | null>(null);
+  const zahlenRef = useRef(zahlen);
+  zahlenRef.current = zahlen;
+  const offenRef = useRef(0);
+  offenRef.current = aktiv.filter((a) => a.spalte !== 'erledigt').length;
+  useFocusEffect(
+    useCallback(() => {
+      setSpruch(null); // nach dem Laden neu wählen, damit die Lage stimmt
+    }, []),
+  );
+  if (spruch === null && !p.laedt) {
+    setSpruch(waehleSpruch({ ...zahlenRef.current, offen: offenRef.current }));
+  }
+
   if (p.laedt && !p.aufgaben.length) return <Laden />;
 
   const handy = geraet === 'handy';
@@ -46,7 +63,7 @@ export default function Selbstorganisation() {
       >
         <View style={[styles.kopf, handy && { flexDirection: 'column', alignItems: 'stretch' }]}>
           <View style={{ flex: 1, gap: 4 }}>
-            <Text style={styles.titel}>Meine Aufgaben im Griff</Text>
+            <Text style={styles.titel}>{spruch ?? 'Selbstorganisation'}</Text>
             <SpeicherAnzeige ort={p.speicherort} status={p.speicherStatus} />
           </View>
           <View style={{ flexDirection: 'row', gap: 8, alignSelf: handy ? 'flex-start' : 'center' }}>
