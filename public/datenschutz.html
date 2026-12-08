@@ -4,14 +4,14 @@
 <style>body{font-family:system-ui,sans-serif;max-width:720px;margin:2rem auto;padding:0 1rem;line-height:1.55;color:#16161D}h1{color:#FE0075}.hinweis{background:#FFE3EF;padding:.75rem 1rem;border-radius:12px}ul{padding-left:1.2rem}</style></head>
 <body>
 <h1>Datenschutzhinweise zur App „HeLP – Mein Lernstand“</h1>
-<p class="hinweis"><strong>Entwurf, Stand 6.12.2026</strong> – vor Veröffentlichung mit der oder dem Datenschutzbeauftragten der Schule abstimmen. Stellen in [eckigen Klammern] sind noch zu ergänzen.</p>
+<p class="hinweis"><strong>Entwurf, Stand 8.12.2026</strong> – vor Veröffentlichung mit der oder dem Datenschutzbeauftragten der Schule abstimmen. Stellen in [eckigen Klammern] sind noch zu ergänzen.</p>
 
 <h2>1. Verantwortlich</h2>
 <p>BBS II Wirtschaft &amp; Soziales Kaiserslautern, vertreten durch die Schulleitung, [Anschrift ergänzen].<br>
 Datenschutzbeauftragte/r der Schule: [Name, Kontakt ergänzen].</p>
 
 <h2>2. Wozu die App dient</h2>
-<p>Im HeLP-Konzept (selbstgesteuertes Lernen) führen Lehrkräfte mit dir regelmäßig CheckIns durch. Die App zeigt dir deine eigenen Ergebnisse, damit du deine Kompetenzentwicklung verfolgen und deine nächsten Schritte planen kannst. Die App zeigt nur an, sie verändert keine Daten.</p>
+<p>Im HeLP-Konzept (selbstgesteuertes Lernen) führen Lehrkräfte mit dir regelmäßig CheckIns durch. Die App zeigt dir deine eigenen Ergebnisse, damit du deine Kompetenzentwicklung verfolgen und deine nächsten Schritte planen kannst. Die HeLP-Daten zeigt die App nur an, sie verändert sie nicht. Im Bereich „Selbstorganisation“ kannst du außerdem deine Aufgaben planen (siehe Abschnitt 4a).</p>
 
 <h2>3. Welche Daten du in der App siehst</h2>
 <ul>
@@ -26,11 +26,19 @@ Datenschutzbeauftragte/r der Schule: [Name, Kontakt ergänzen].</p>
 <li>Alle Daten liegen in SharePoint-Listen im Microsoft-365-Mandanten der Schule. Es gibt keinen zusätzlichen Server und keine Kopie der Daten außerhalb des Schul-Mandanten.</li>
 <li>Die App liest die Daten direkt über die Microsoft-Schnittstelle (Microsoft Graph) mit deinen eigenen Rechten. Jeder Eintrag ist in SharePoint so freigegeben, dass ihn nur du und die HeLP-Lehrkräfte sehen können. Diese Freigaben werden beim Anlegen automatisch gesetzt.</li>
 <li>Andere Schülerinnen und Schüler können deine Einträge nicht sehen, auch nicht außerhalb der App.</li>
-<li>Die App speichert keine Lerndaten auf deinem Gerät. Die Anmeldeinformation wird nur für die Dauer der Sitzung im Browser bzw. in Teams zwischengespeichert und danach verworfen.</li>
+<li>Die App speichert keine Lerndaten auf deinem Gerät (Ausnahme: die vorübergehende Aufgabenplanung, siehe 4a). Die Anmeldeinformation wird nur für die Dauer der Sitzung im Browser bzw. in Teams zwischengespeichert und danach verworfen.</li>
+</ul>
+
+<h2>4a. Selbstorganisation (Aufgabenplanung)</h2>
+<ul>
+<li><strong>Teams-Aufgaben:</strong> Die App liest deine eigenen Aufgaben aus Microsoft Teams (Titel, Klasse, Fälligkeit und ob du abgegeben hast). Noten, Rückmeldungen und abgegebene Dateien liest sie nicht. In Teams wird dabei nichts verändert.</li>
+<li><strong>Deine Planung:</strong> In welche Spalte (Geplant, In Arbeit, Erledigt) du eine Aufgabe schiebst, wie du sie priorisierst (wichtig/dringend) und deine eigenen Aufgaben speichert die App als Datei <code>selbstorganisation.json</code> in deinem eigenen OneDrive im Ordner „Apps/HeLP App“. Die App hat nur auf diesen einen Ordner Zugriff, nicht auf deine übrigen Dateien.</li>
+<li><strong>Die Planung ist privat:</strong> Lehrkräfte sehen sie nicht über die App. Es gelten die Regeln deines Schul-OneDrive. Du kannst die Datei jederzeit selbst löschen.</li>
+<li>Ist dein OneDrive noch nicht eingerichtet, speichert die App die Planung vorübergehend nur im Browser deines Geräts und überträgt sie später in dein OneDrive. Nutze dafür kein Gerät, das du mit anderen teilst.</li>
 </ul>
 
 <h2>5. Anmeldung</h2>
-<p>In Microsoft Teams meldest du dich automatisch mit deinem Schulkonto an, im Browser über die Microsoft-Anmeldeseite. Die App erhält dein Passwort nicht. Sie fordert nur das Recht an, dein Profil und HeLP-Daten mit deinen eigenen Berechtigungen zu lesen.</p>
+<p>In Microsoft Teams meldest du dich automatisch mit deinem Schulkonto an, im Browser über die Microsoft-Anmeldeseite. Die App erhält dein Passwort nicht. Sie fordert nur das Recht an, dein Profil und HeLP-Daten mit deinen eigenen Berechtigungen zu lesen. Für die Selbstorganisation kommen hinzu: deine Teams-Aufgaben und die Namen deiner Klassenteams lesen sowie im App-Ordner deines OneDrive lesen und schreiben.</p>
 
 <h2>6. Team „HeLP Lernprofis“</h2>
 <p>Wenn dein Lernprofi-Ausweis abholbereit ist, wirst du automatisch in das Team „HeLP Lernprofis“ aufgenommen und erhältst dazu eine Nachricht in Teams. Über dieses Team bekommst du Informationen rund um HeLP und Zugang zur App. [Mit DSB klären: Austritt/Entfernung aus dem Team, z. B. bei Schulabgang.]</p>

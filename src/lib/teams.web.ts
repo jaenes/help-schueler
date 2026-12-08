@@ -8,7 +8,7 @@ import { app, authentication, nestedAppAuth } from '@microsoft/teams-js';
 import { config, datenScopes } from './config';
 
 export interface TeamsSitzung {
-  holeToken: () => Promise<string>;
+  holeToken: (scopes?: string[]) => Promise<string>;
   /** naa = Nested App Authentication (empfohlen), sso = klassisches Teams-SSO als Rückfall */
   verfahren: 'naa' | 'sso';
 }
@@ -29,7 +29,6 @@ export async function teamsAnmeldung(): Promise<TeamsSitzung | null> {
     new Promise((_, nein) => setTimeout(() => nein(new Error('Teams antwortet nicht. Bitte die App in Teams öffnen.')), 8000)),
   ]);
   const ctx = await app.getContext();
-  const scopes = datenScopes;
 
   if (nestedAppAuth.isNAAChannelRecommended()) {
     const pca: IPublicClientApplication = await createNestablePublicClientApplication({
@@ -40,7 +39,7 @@ export async function teamsAnmeldung(): Promise<TeamsSitzung | null> {
     });
     const loginHint = ctx.user?.loginHint ?? ctx.user?.userPrincipalName;
 
-    const holeToken = async () => {
+    const holeToken = async (scopes: string[] = datenScopes) => {
       const konto: AccountInfo | null =
         pca.getActiveAccount() ?? (loginHint ? pca.getAccount({ loginHint }) : null);
       try {
@@ -65,5 +64,11 @@ export async function teamsAnmeldung(): Promise<TeamsSitzung | null> {
   if (config.datenquelle === 'graph') {
     throw new Error('Diese Teams-Version wird nicht unterstützt. Bitte Teams aktualisieren oder die App im Browser über teams.microsoft.com öffnen.');
   }
-  return { holeToken: () => authentication.getAuthToken(), verfahren: 'sso' };
+  return {
+    holeToken: (scopes?: string[]) => {
+      if (scopes) return Promise.reject(new Error('Diese Teams-Version unterstützt die Selbstorganisation nicht. Bitte Teams aktualisieren.'));
+      return authentication.getAuthToken();
+    },
+    verfahren: 'sso',
+  };
 }

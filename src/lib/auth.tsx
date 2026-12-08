@@ -20,8 +20,11 @@ interface AuthWert {
   anmelden: () => Promise<void>;
   demoStarten: () => void;
   abmelden: () => Promise<void>;
-  /** Gültiges Access Token (Graph oder Backend-API, je nach Datenquelle), im Demo-Modus null. */
-  holeToken: () => Promise<string | null>;
+  /**
+   * Gültiges Access Token (Graph oder Backend-API, je nach Datenquelle), im Demo-Modus null.
+   * Mit `scopes` gibt es ein eigenes Graph-Token für genau diese Rechte (z. B. Selbstorganisation).
+   */
+  holeToken: (scopes?: string[]) => Promise<string | null>;
   bereit: boolean;
   inTeams: boolean;
 }
@@ -58,6 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<Status>('laedt');
   const [fehler, setFehler] = useState<string | null>(null);
   const token = useRef<AuthSession.TokenResponse | null>(null);
+  /** Zusatz-Tokens je Scope-Liste (nur Arbeitsspeicher) */
+  const zusatz = useRef<Record<string, AuthSession.TokenResponse>>({});
   const teams = useRef<TeamsSitzung | null>(null);
 
   const uebernehme = useCallback(async (t: AuthSession.TokenResponse) => {
@@ -136,11 +141,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [request, discovery, promptAsync, redirectUri, uebernehme]);
 
-  const holeToken = useCallback(async () => {
+  const holeToken = useCallback(async (scopes?: string[]) => {
     if (status === 'demo') return null;
-    if (status === 'teams' && teams.current) return teams.current.holeToken();
+    if (status === 'teams' && teams.current) return teams.current.holeToken(scopes);
     const t = token.current;
     if (!t || !discovery) throw new Error('Nicht angemeldet');
+    if (scopes) {
+      // Gleicher Refresh Token, andere Rechte – Microsoft stellt dafür ein eigenes Access Token aus
+      const key = scopes.join(' ');
+      const vorhanden = zusatz.current[key];
+      if (vorhanden && !vorhanden.shouldRefresh()) return vorhanden.accessToken;
+      const refreshToken = token.current?.refreshToken;
+      if (!refreshToken) throw new Error('Nicht angemeldet');
+      const neu = await AuthSession.refreshAsync({ clientId: config.clientId, refreshToken, scopes }, discovery);
+      zusatz.current[key] = neu;
+      return neu.accessToken;
+    }
     if (t.shouldRefresh() && t.refreshToken) {
       const neu = await AuthSession.refreshAsync(
         { clientId: config.clientId, refreshToken: t.refreshToken, scopes: SCOPES },
@@ -154,6 +170,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const abmelden = useCallback(async () => {
     token.current = null;
+    zusatz.current = {};
     await ablage.schreiben(undefined);
     setStatus('abgemeldet');
   }, []);

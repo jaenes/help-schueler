@@ -50,6 +50,10 @@ cd backend && npm install && npm test   # Spalten-Mapping des Backends
 - Lerndaten werden nicht auf dem Gerät gespeichert. Es gibt kein Tracking und keine personenbezogenen Daten im Log.
 - Die Personendaten bleiben im Schul-Mandanten. GitHub liefert nur den Programmcode aus.
 
+## Selbstorganisation
+
+Kanban, Eisenhower-Matrix und Wochenkalender für Teams-Aufgaben und eigene TODOs. Logik in `src/lib/planung.ts` (getestet), Graph in `src/lib/planungGraph.ts`, Oberfläche in `src/components/orga/`. Einrichtung und benötigte Berechtigungen: [SELBSTORGA-EINRICHTUNG.md](SELBSTORGA-EINRICHTUNG.md).
+
 ## Offene Punkte
 
 - Das Backend ist noch nicht mit dem echten Mandanten getestet. Die Spaltennamen sind geprüft, die Abfrage der „User Information List“ noch nicht.

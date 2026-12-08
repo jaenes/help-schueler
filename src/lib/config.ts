@@ -24,6 +24,20 @@ const quelle: Datenquelle = (process.env.EXPO_PUBLIC_DATENQUELLE || (datei as { 
 
 export const GRAPH_SCOPES = ['https://graph.microsoft.com/User.Read', 'https://graph.microsoft.com/Sites.Read.All'];
 
+/**
+ * Zusätzliche Rechte nur für die Seite Selbstorganisation. Sie werden erst dort angefordert,
+ * damit das Dashboard weiterläuft, solange die Admin-Zustimmung dafür noch fehlt.
+ *  - EduAssignments.ReadBasic: eigene Teams-Aufgaben + Abgabestatus lesen (ohne Noten/Feedback)
+ *  - EduRoster.ReadBasic: Namen der eigenen Klassenteams (für die Anzeige "BWL 11a")
+ *  - Files.ReadWrite.AppFolder: nur der eigene Ordner "Apps/HeLP App" im OneDrive, sonst nichts
+ */
+export const ORGA_SCOPES = [
+  'https://graph.microsoft.com/User.Read',
+  'https://graph.microsoft.com/EduAssignments.ReadBasic',
+  'https://graph.microsoft.com/EduRoster.ReadBasic',
+  'https://graph.microsoft.com/Files.ReadWrite.AppFolder',
+];
+
 export const config = {
   datenquelle: quelle,
   sharepoint: datei.sharepoint,
