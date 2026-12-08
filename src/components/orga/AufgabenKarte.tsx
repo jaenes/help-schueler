@@ -46,7 +46,7 @@ export function AufgabenKarte({ a, heute, onOeffnen, onVerschieben, pfeile = tru
               icon="calendar-clock"
             />
           ) : null}
-          {!fertig ? <QuadrantPille q={q} /> : null}
+          {!fertig && a.bereich === 'aktiv' ? <QuadrantPille q={q} /> : null}
           {a.abgabe && (a.abgabe !== 'offen' || fertig) ? (
             <Pille
               text={warnung ? 'In Teams noch nicht abgegeben!' : ABGABE_TEXT[a.abgabe].text}

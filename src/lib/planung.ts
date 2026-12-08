@@ -35,6 +35,8 @@ export interface TeamsAufgabe {
   faellig: string | null; // ISO-Zeitpunkt (dueDateTime, UTC)
   abgabe: Abgabe;
   webUrl: string | null;
+  /** Ab hier nimmt Teams keine Abgabe mehr an (closeDateTime, oder Fälligkeit ohne verspätete Abgabe) */
+  schliesst: string | null;
 }
 
 export interface EigeneAufgabe {
@@ -49,6 +51,8 @@ export interface PlanEintrag {
   spalte: Spalte;
   wichtig: boolean | null;
   dringend: boolean | null;
+  /** Bewusste Entscheidung "Nicht mehr bearbeiten" (ISO-Zeitpunkt), sonst null */
+  verworfen?: string | null;
 }
 
 /** Inhalt von selbstorganisation.json */
@@ -75,6 +79,13 @@ export interface Aufgabe {
   dringend: boolean | null;
   abgabe: Abgabe | null; // nur Teams
   webUrl: string | null;
+  /**
+   * aktiv           = im Board, in der Matrix und im Kalender
+   * altUeberfaellig = länger als UEBERFAELLIG_TAGE überfällig -> eingeklappter Bereich
+   * verworfen       = "Nicht mehr bearbeiten" gewählt -> eigener eingeklappter Bereich
+   */
+  bereich: 'aktiv' | 'altUeberfaellig' | 'verworfen';
+  verworfenAm: string | null;
 }
 
 export const teamsId = (assignmentId: string) => `t:${assignmentId}`;
@@ -98,6 +109,7 @@ export function pruefePlanung(roh: unknown): Planung | null {
       spalte: spalten.includes(e.spalte as Spalte) ? (e.spalte as Spalte) : 'geplant',
       wichtig: bool(e.wichtig),
       dringend: bool(e.dringend),
+      verworfen: typeof e.verworfen === 'string' ? e.verworfen : null,
     };
   }
   const eigene = p.eigene
@@ -121,6 +133,8 @@ interface GraphAssignment {
   dueDateTime?: string | null;
   status?: string | null;
   webUrl?: string | null;
+  closeDateTime?: string | null;
+  allowLateSubmissions?: boolean | null;
   submissions?: { status?: string | null }[] | null;
 }
 
@@ -147,6 +161,7 @@ export function mappeAssignment(a: GraphAssignment, klassen: Record<string, stri
     faellig: a.dueDateTime ?? null,
     abgabe: mappeAbgabe(a.submissions?.[0]?.status),
     webUrl: a.webUrl ?? null,
+    schliesst: a.closeDateTime ?? (a.allowLateSubmissions === false ? a.dueDateTime ?? null : null),
   };
 }
 
@@ -226,6 +241,16 @@ export function quadrant(a: { wichtig: boolean | null; dringend: boolean | null 
 
 /** Abgegebene Teams-Aufgaben, deren Fälligkeit länger als so viele Tage zurückliegt, ausblenden */
 export const ALTE_ABGABEN_TAGE = 14;
+/** Offene Aufgaben, die länger als so viele Tage überfällig sind, wandern in den eingeklappten Bereich */
+export const UEBERFAELLIG_TAGE = 14;
+
+function bereichVon(spalte: Spalte, abgabe: Abgabe | null, faellig: string | null, heute: string, verworfen: string | null): Aufgabe['bereich'] {
+  const offen = spalte !== 'erledigt' || abgabe === 'offen';
+  if (!offen) return 'aktiv';
+  if (verworfen) return 'verworfen';
+  if (faellig && tageBis(faellig, heute) < -UEBERFAELLIG_TAGE) return 'altUeberfaellig';
+  return 'aktiv';
+}
 
 export function zusammenfuehren(teams: TeamsAufgabe[], plan: Planung, jetzt = new Date()): Aufgabe[] {
   const heute = isoTag(jetzt);
@@ -238,6 +263,10 @@ export function zusammenfuehren(teams: TeamsAufgabe[], plan: Planung, jetzt = ne
     const faellig = due ? isoTag(due) : null;
     const fertig = t.abgabe !== 'offen';
     if (fertig && faellig && tageBis(faellig, heute) < -ALTE_ABGABEN_TAGE) continue;
+    // Abgabe in Teams geschlossen und nicht abgegeben: man kann nichts mehr tun -> ausblenden
+    if (!fertig && t.schliesst && new Date(t.schliesst).getTime() < jetzt.getTime()) continue;
+    const spalte: Spalte = fertig ? 'erledigt' : e?.spalte ?? 'geplant';
+    const verworfen = fertig ? null : e?.verworfen ?? null;
     ergebnis.push({
       id,
       quelle: 'teams',
@@ -248,17 +277,21 @@ export function zusammenfuehren(teams: TeamsAufgabe[], plan: Planung, jetzt = ne
       // 23:59 ist in Teams die übliche "bis Ende des Tages"-Zeit – dann keine Uhrzeit anzeigen
       uhrzeit: due && !(due.getHours() === 23 && due.getMinutes() === 59) ? `${zwei(due.getHours())}:${zwei(due.getMinutes())}` : null,
       // Was in Teams abgegeben ist, ist erledigt – die Abgabe in Teams ist die Wahrheit
-      spalte: fertig ? 'erledigt' : e?.spalte ?? 'geplant',
+      spalte,
       spalteFest: fertig,
       wichtig: e?.wichtig ?? null,
       dringend: e?.dringend ?? null,
       abgabe: t.abgabe,
       webUrl: t.webUrl,
+      bereich: bereichVon(spalte, t.abgabe, faellig, heute, verworfen),
+      verworfenAm: verworfen,
     });
   }
 
   for (const t of plan.eigene) {
     const e = plan.eintraege[t.id];
+    const spalte: Spalte = e?.spalte ?? 'geplant';
+    const verworfen = spalte === 'erledigt' ? null : e?.verworfen ?? null;
     ergebnis.push({
       id: t.id,
       quelle: 'eigen',
@@ -267,12 +300,14 @@ export function zusammenfuehren(teams: TeamsAufgabe[], plan: Planung, jetzt = ne
       notiz: t.notiz,
       faellig: t.faellig,
       uhrzeit: null,
-      spalte: e?.spalte ?? 'geplant',
+      spalte,
       spalteFest: false,
       wichtig: e?.wichtig ?? null,
       dringend: e?.dringend ?? null,
       abgabe: null,
       webUrl: null,
+      bereich: bereichVon(spalte, null, t.faellig, heute, verworfen),
+      verworfenAm: verworfen,
     });
   }
   return sortiere(ergebnis);
@@ -300,7 +335,7 @@ export function nichtAbgegeben(a: Aufgabe): boolean {
 // ---------- Änderungen (immer neue Objekte, nie mutieren) ----------
 
 export function setzeEintrag(plan: Planung, id: string, patch: Partial<PlanEintrag>, jetzt = new Date()): Planung {
-  const alt = plan.eintraege[id] ?? { spalte: 'geplant', wichtig: null, dringend: null };
+  const alt: PlanEintrag = plan.eintraege[id] ?? { spalte: 'geplant', wichtig: null, dringend: null, verworfen: null };
   return { ...plan, geaendert: jetzt.toISOString(), eintraege: { ...plan.eintraege, [id]: { ...alt, ...patch } } };
 }
 

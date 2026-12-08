@@ -26,6 +26,8 @@ export interface PlanungWert {
   priorisieren: (id: string, wichtig: boolean | null, dringend: boolean | null) => void;
   speichereEigene: (a: Omit<EigeneAufgabe, 'erstellt'>) => void;
   loesche: (id: string) => void;
+  /** "Nicht mehr bearbeiten" (true) oder "Wieder aufnehmen" (false) */
+  verwerfen: (id: string, ja: boolean) => void;
   /** Alles aus dem Bearbeiten-Dialog auf einmal (ein Speichervorgang) */
   uebernehmen: (id: string, eigene: Omit<EigeneAufgabe, 'erstellt'> | null, eintrag: PlanEintrag) => void;
 }
@@ -194,6 +196,7 @@ export function usePlanung(): PlanungWert {
     priorisieren: (id, wichtig, dringend) => aendern((p) => setzeEintrag(p, id, { wichtig, dringend })),
     speichereEigene: (a) => aendern((p) => eigeneSpeichern(p, a)),
     loesche: (id) => aendern((p) => eigeneLoeschen(p, id)),
+    verwerfen: (id, ja) => aendern((p) => setzeEintrag(p, id, { verworfen: ja ? new Date().toISOString() : null })),
     uebernehmen: (id, eigene, eintrag) => aendern((p) => setzeEintrag(eigene ? eigeneSpeichern(p, eigene) : p, id, eintrag)),
   };
 }

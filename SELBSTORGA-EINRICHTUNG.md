@@ -52,3 +52,7 @@ Die Einrichtung läuft im Hintergrund und kann bis zu 24 Stunden dauern. Vorauss
 - **Priorisieren ist eine bewusste Entscheidung:** Es gibt keine automatische Priorität. Neue Aufgaben stehen unter
   „Noch nicht eingeordnet“. Ist eine Frist in ≤ 2 Tagen und der Schüler wählt „nicht dringend“, kommt ein Tipp.
 - Abgegebene Aufgaben, deren Frist mehr als 14 Tage zurückliegt, werden ausgeblendet.
+- **Überfällige Aufgaben:** Ist die Abgabe in Teams geschlossen (Abgabeende vorbei oder keine verspätete Abgabe erlaubt) und nichts abgegeben,
+  verschwindet die Aufgabe automatisch. Bis 14 Tage überfällig bleibt sie im Board. Älteres liegt eingeklappt unter „Überfällig (n)“.
+- **Nicht mehr bearbeiten:** Schüler können offene Aufgaben bewusst ablegen. Sie liegen eingeklappt unter „Nicht mehr bearbeiten (n)“
+  (mit Reflexionsimpuls) und lassen sich wieder aufnehmen. Die Entscheidung steht in der OneDrive-Datei (`verworfen` mit Zeitpunkt).

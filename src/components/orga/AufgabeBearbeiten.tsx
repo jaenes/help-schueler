@@ -11,13 +11,14 @@ import { ABGABE_TEXT, Hinweis, Knopf, Pille, quadrantFarbe } from './gemeinsam';
 
 export type Bearbeitung = { art: 'neu' } | { art: 'vorhanden'; aufgabe: Aufgabe };
 
-export function AufgabeBearbeiten({ bearbeitung, heute, geraet, onSchliessen, onUebernehmen, onLoeschen }: {
+export function AufgabeBearbeiten({ bearbeitung, heute, geraet, onSchliessen, onUebernehmen, onLoeschen, onVerwerfen }: {
   bearbeitung: Bearbeitung | null;
   heute: string;
   geraet: Geraet;
   onSchliessen: () => void;
   onUebernehmen: (id: string, eigene: Omit<EigeneAufgabe, 'erstellt'> | null, eintrag: PlanEintrag) => void;
   onLoeschen: (id: string) => void;
+  onVerwerfen: (id: string, ja: boolean) => void;
 }) {
   const a = bearbeitung?.art === 'vorhanden' ? bearbeitung.aufgabe : null;
   const neu = bearbeitung?.art === 'neu';
@@ -103,6 +104,15 @@ export function AufgabeBearbeiten({ bearbeitung, heute, geraet, onSchliessen, on
               </View>
             ) : null}
 
+            {a?.bereich === 'altUeberfaellig' ? (
+              <Hinweis text="Diese Aufgabe ist seit mehr als 14 Tagen überfällig. Reiche sie nach oder entscheide bewusst, sie nicht mehr zu bearbeiten." icon="alert-circle-outline" farbe={farben.rot} hintergrund="#FEF2F2" />
+            ) : null}
+            {a?.bereich === 'verworfen' ? (
+              <Hinweis text="Du hast entschieden, diese Aufgabe nicht mehr zu bearbeiten. Sie erscheint nicht im Board, in der Matrix und im Kalender." icon="archive-outline" farbe={farben.textLeise} hintergrund={farben.hellgrau}>
+                <Knopf text="Wieder aufnehmen" icon="restore" art="leise" klein onPress={() => { onVerwerfen(a.id, false); onSchliessen(); }} />
+              </Hinweis>
+            ) : null}
+
             {eigen ? (
               <Abschnitt titel="Fällig am">
                 <DatumWahl wert={faellig} heute={heute} onWahl={setFaellig} />
@@ -147,8 +157,15 @@ export function AufgabeBearbeiten({ bearbeitung, heute, geraet, onSchliessen, on
                     <Knopf text="Nein" art="leise" klein onPress={() => setLoeschenFragen(false)} />
                   </View>
                 ) : (
-                  <Knopf text="Löschen" icon="delete-outline" art="gefahr" klein onPress={() => setLoeschenFragen(true)} />
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+                    {a && a.bereich !== 'verworfen' && a.spalte !== 'erledigt' ? (
+                      <Knopf text="Nicht mehr bearbeiten" icon="archive-arrow-down-outline" art="leise" klein onPress={() => { onVerwerfen(a.id, true); onSchliessen(); }} />
+                    ) : null}
+                    <Knopf text="Löschen" icon="delete-outline" art="gefahr" klein onPress={() => setLoeschenFragen(true)} />
+                  </View>
                 )
+              ) : a && a.bereich !== 'verworfen' && a.abgabe === 'offen' ? (
+                <Knopf text="Nicht mehr bearbeiten" icon="archive-arrow-down-outline" art="leise" klein onPress={() => { onVerwerfen(a.id, true); onSchliessen(); }} />
               ) : <View />}
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Knopf text="Abbrechen" art="leise" onPress={onSchliessen} />

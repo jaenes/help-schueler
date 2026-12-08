@@ -9,7 +9,7 @@ import {
 const jetzt = new Date(2026, 11, 8, 9, 0); // Di 08.12.2026
 
 const teams = (id: string, faellig: Date | null, abgabe: TeamsAufgabe['abgabe'] = 'offen'): TeamsAufgabe => ({
-  id, titel: `Aufgabe ${id}`, klasse: 'BWL', faellig: faellig?.toISOString() ?? null, abgabe, webUrl: null,
+  id, titel: `Aufgabe ${id}`, klasse: 'BWL', faellig: faellig?.toISOString() ?? null, abgabe, webUrl: null, schliesst: null,
 });
 
 test('Eisenhower-Quadranten', () => {
@@ -78,7 +78,7 @@ test('Datei prüfen: Müll wird verworfen, Felder bereinigt', () => {
     eintraege: { 't:1': { spalte: 'quatsch', wichtig: 'ja', dringend: true } },
     eigene: [{ id: 'e:1', titel: 'ok', faellig: '11.12.2026' }, { titel: 'ohne id' }],
   });
-  assert.deepEqual(p?.eintraege['t:1'], { spalte: 'geplant', wichtig: null, dringend: true });
+  assert.deepEqual(p?.eintraege['t:1'], { spalte: 'geplant', wichtig: null, dringend: true, verworfen: null });
   assert.equal(p?.eigene.length, 1);
   assert.equal(p?.eigene[0].faellig, null);
 });
@@ -103,4 +103,40 @@ test('Woche und Kalenderwoche', () => {
   assert.equal(kalenderwoche('2027-01-04'), 1);
   assert.equal(faelligText('2026-12-08', '2026-12-08'), 'heute fällig');
   assert.equal(faelligText('2026-12-05', '2026-12-08'), 'seit 3 Tagen überfällig');
+});
+
+test('Geschlossene, nicht abgegebene Teams-Aufgaben verschwinden', () => {
+  const zu = { ...teams('zu', new Date(2026, 11, 1)), schliesst: new Date(2026, 11, 2).toISOString() };
+  const nochOffen = { ...teams('auf', new Date(2026, 11, 1)), schliesst: new Date(2026, 11, 20).toISOString() };
+  const abgegeben = { ...teams('ab', new Date(2026, 11, 1), 'abgegeben'), schliesst: new Date(2026, 11, 2).toISOString() };
+  const liste = zusammenfuehren([zu, nochOffen, abgegeben], leerePlanung(), jetzt);
+  assert.deepEqual(liste.map((a) => a.id).sort(), ['t:ab', 't:auf']);
+});
+
+test('Ohne verspätete Abgabe schließt die Aufgabe zur Fälligkeit', () => {
+  const t = mappeAssignment({ id: 'x', dueDateTime: '2026-12-01T10:00:00Z', allowLateSubmissions: false }, {});
+  assert.equal(t?.schliesst, '2026-12-01T10:00:00Z');
+  assert.equal(mappeAssignment({ id: 'y', dueDateTime: '2026-12-01T10:00:00Z', allowLateSubmissions: true }, {})?.schliesst, null);
+});
+
+test('Bis 14 Tage überfällig aktiv, danach eingeklappt', () => {
+  const plan = setzeEintrag(leerePlanung(), 't:c', { spalte: 'erledigt' }); // erledigt geschoben, aber nicht abgegeben
+  const liste = zusammenfuehren(
+    [teams('a', new Date(2026, 10, 24)), teams('b', new Date(2026, 10, 23)), teams('c', new Date(2026, 10, 1))],
+    plan, jetzt,
+  );
+  const bereich = Object.fromEntries(liste.map((a) => [a.id, a.bereich]));
+  assert.deepEqual(bereich, { 't:a': 'aktiv', 't:b': 'altUeberfaellig', 't:c': 'altUeberfaellig' });
+});
+
+test('Nicht mehr bearbeiten: eigener Bereich, Abgabe in Teams geht vor, bleibt beim Bearbeiten erhalten', () => {
+  let plan = setzeEintrag(leerePlanung(), 't:1', { verworfen: jetzt.toISOString() });
+  plan = setzeEintrag(plan, 't:2', { verworfen: jetzt.toISOString() });
+  plan = setzeEintrag(plan, 't:1', { wichtig: true, dringend: false }); // Dialog speichert ohne verworfen
+  const liste = zusammenfuehren([teams('1', new Date(2026, 11, 10)), teams('2', new Date(2026, 11, 10), 'abgegeben')], plan, jetzt);
+  assert.equal(liste.find((a) => a.id === 't:1')?.bereich, 'verworfen');
+  assert.equal(liste.find((a) => a.id === 't:2')?.bereich, 'aktiv');
+  plan = setzeEintrag(plan, 't:1', { verworfen: null });
+  assert.equal(zusammenfuehren([teams('1', new Date(2026, 11, 10))], plan, jetzt)[0].bereich, 'aktiv');
+  assert.equal(pruefePlanung(JSON.parse(JSON.stringify(setzeEintrag(plan, 't:3', { verworfen: 'x' }))))?.eintraege['t:3'].verworfen, 'x');
 });
