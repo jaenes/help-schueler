@@ -86,13 +86,16 @@ export async function ladePlanungOneDrive(token: string): Promise<Planung | null
     }
     throw await fehlerAus(ordner, 'deinem OneDrive');
   }
-  const meta = await anfrage(token, `/me/drive/special/approot:/${DATEI}?$select=id,@microsoft.graph.downloadUrl`);
+  // Ohne $select, damit Graph die Download-Adresse sicher mitliefert
+  const meta = await anfrage(token, `/me/drive/special/approot:/${DATEI}`, { cache: 'no-store' });
   if (meta.status === 404) return null;
   if (!meta.ok) throw await fehlerAus(meta, 'deiner Planung');
   const url = ((await meta.json()) as { '@microsoft.graph.downloadUrl'?: string })['@microsoft.graph.downloadUrl'];
-  if (!url) return null;
-  // Vorab signierte Download-Adresse: ohne Authorization-Header abrufen (sonst CORS-Probleme im Browser)
-  const inhalt = await fetch(url).catch(() => null);
+  // Vorab signierte Download-Adresse: ohne Authorization-Header abrufen (sonst CORS-Probleme im Browser).
+  // Rückfall: /content über Graph.
+  const inhalt = url
+    ? await fetch(url, { cache: 'no-store' }).catch(() => null)
+    : await anfrage(token, `/me/drive/special/approot:/${DATEI}:/content`, { cache: 'no-store' }).catch(() => null);
   if (!inhalt?.ok) throw new OrgaFehler('netz', 'Deine Planung konnte nicht geladen werden.');
   try {
     return pruefePlanung(await inhalt.json());

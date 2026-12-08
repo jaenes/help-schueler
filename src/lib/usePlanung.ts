@@ -56,6 +56,43 @@ export function usePlanung(): PlanungWert {
   ortRef.current = speicherort;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const geladen = useRef(false);
+  /** Planung, die noch hochgeladen werden muss, und der gerade laufende Upload */
+  const ausstehend = useRef<Planung | null>(null);
+  const laufend = useRef<Promise<void> | null>(null);
+  /** true, sobald einmal echte (nicht Demo-)Daten geladen wurden */
+  const echtGeladen = useRef(false);
+
+  const hochladen = useCallback(
+    async (neu: Planung) => {
+      setSpeicherStatus('speichert');
+      try {
+        const token = await holeToken(ORGA_SCOPES);
+        if (!token) throw new Error('kein Token');
+        await speicherePlanungOneDrive(token, neu);
+        loescheLokal(konto.current);
+        setSpeicherStatus('gespeichert');
+      } catch {
+        // Nichts verlieren: lokal sichern, beim nächsten Laden gewinnt der neueste Stand
+        speichereLokal(konto.current, neu);
+        setSpeicherStatus('fehler');
+      }
+    },
+    [holeToken],
+  );
+
+  /** Ausstehende Änderungen sofort hochladen und warten, bis alles im OneDrive ist */
+  const abschliessen = useCallback(async () => {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    if (laufend.current) await laufend.current;
+    const p = ausstehend.current;
+    if (!p) return;
+    ausstehend.current = null;
+    laufend.current = hochladen(p).finally(() => {
+      laufend.current = null;
+    });
+    await laufend.current;
+  }, [hochladen]);
 
   const neuLaden = useCallback(async () => {
     setLaedt(true);
@@ -68,6 +105,9 @@ export function usePlanung(): PlanungWert {
       geladen.current = true;
       return;
     }
+
+    // Erst speichern, dann laden – sonst überschreibt der alte Stand aus dem OneDrive frische Änderungen
+    await abschliessen();
 
     let token: string | null = null;
     try {
@@ -91,24 +131,22 @@ export function usePlanung(): PlanungWert {
     const [teamsErg, planErg] = await Promise.allSettled([ladeTeamsAufgaben(token), ladePlanungOneDrive(token)]);
     const lokal = ladeLokal(konto.current);
 
+    // Immer der neueste Stand gewinnt: OneDrive, lokal gesicherter Stand oder was gerade auf dem Bildschirm ist
+    const imSpeicher = echtGeladen.current ? planRef.current : null;
+    const neuester = (...liste: (Planung | null)[]) =>
+      liste.reduce<Planung | null>((best, p) => (p && (!best || p.geaendert > best.geaendert) ? p : best), null);
+
     let neuerPlan: Planung;
     if (planErg.status === 'fulfilled') {
       setSpeicherort('onedrive');
       setSpeicherHinweis(null);
-      if (planErg.value) {
-        neuerPlan = planErg.value;
-        if (lokal) loescheLokal(konto.current); // OneDrive ist die Wahrheit
-      } else if (lokal) {
-        // Erst lokal geplant, jetzt ist OneDrive da: einmalig hochladen
-        neuerPlan = lokal;
-        try {
-          await speicherePlanungOneDrive(token, lokal);
-          loescheLokal(konto.current);
-        } catch {
-          /* nächster Speicherversuch */
-        }
-      } else {
-        neuerPlan = leerePlanung();
+      const remote = planErg.value;
+      neuerPlan = neuester(remote, lokal, imSpeicher) ?? leerePlanung();
+      if (remote && neuerPlan === remote) {
+        if (lokal) loescheLokal(konto.current);
+      } else if (neuerPlan !== remote && (lokal || imSpeicher)) {
+        // Lokal oder auf dem Bildschirm ist es neuer als im OneDrive: hochladen
+        await hochladen(neuerPlan);
       }
     } else {
       const f = planErg.reason;
@@ -120,7 +158,7 @@ export function usePlanung(): PlanungWert {
             ? 'Speichern im OneDrive ist noch nicht freigegeben. Deine Planung bleibt vorerst nur auf diesem Gerät.'
             : 'OneDrive ist gerade nicht erreichbar. Deine Planung bleibt vorerst nur auf diesem Gerät.',
       );
-      neuerPlan = lokal ?? leerePlanung();
+      neuerPlan = neuester(lokal, imSpeicher) ?? leerePlanung();
     }
 
     if (teamsErg.status === 'fulfilled') {
@@ -137,10 +175,10 @@ export function usePlanung(): PlanungWert {
       );
     }
     setPlan(neuerPlan);
-    setSpeicherStatus('gespeichert');
     setLaedt(false);
     geladen.current = true;
-  }, [demo, holeToken, setPlan]);
+    echtGeladen.current = true;
+  }, [demo, holeToken, setPlan, abschliessen, hochladen]);
 
   useEffect(() => {
     if (status === 'angemeldet' || status === 'demo' || status === 'teams') neuLaden();
@@ -157,21 +195,14 @@ export function usePlanung(): PlanungWert {
         return;
       }
       setSpeicherStatus('speichert');
-      timer.current = setTimeout(async () => {
-        try {
-          const token = await holeToken(ORGA_SCOPES);
-          if (!token) throw new Error('kein Token');
-          await speicherePlanungOneDrive(token, neu);
-          setSpeicherStatus('gespeichert');
-        } catch {
-          // Nichts verlieren: lokal sichern, beim nächsten Laden wird hochgeladen
-          speichereLokal(konto.current, neu);
-          setSpeicherStatus('fehler');
-        }
-      }, WARTEZEIT_MS);
+      ausstehend.current = neu;
+      timer.current = setTimeout(() => void abschliessen(), WARTEZEIT_MS);
     },
-    [holeToken],
+    [abschliessen],
   );
+
+  // Seite verlassen/schließen: Ausstehendes nicht verlieren
+  useEffect(() => () => void abschliessen(), [abschliessen]);
 
   const aendern = useCallback(
     (f: (p: Planung) => Planung) => {
