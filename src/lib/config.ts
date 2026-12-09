@@ -38,6 +38,13 @@ export const ORGA_SCOPES = [
   'https://graph.microsoft.com/Files.ReadWrite.AppFolder',
 ];
 
+/**
+ * Zusätzliches Recht nur zum Einreichen im Punktekonto (Liste „HeLP Punkte“). Gelesen wird mit den
+ * normalen Rechten; das Schreibrecht wird erst beim Einreichen angefordert. Delegiert: Die App darf
+ * nur, was die Person in SharePoint ohnehin darf (Stufe „Einreichen“).
+ */
+export const PUNKTE_SCOPES = ['https://graph.microsoft.com/User.Read', 'https://graph.microsoft.com/Sites.ReadWrite.All'];
+
 export const config = {
   datenquelle: quelle,
   sharepoint: datei.sharepoint,
