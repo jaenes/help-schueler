@@ -8,7 +8,13 @@ Das Punktekonto ist ein Bonussystem für einen HeLP-Plan: Schülerinnen und Sch�
 | **Schüler-App** (Modul „Punktekonto“) | Kontostand und Note sehen, Challenges einreichen, eigene Einreichungen verfolgen |
 | **SharePoint** (Site HeLP) | drei Listen, siehe unten |
 
-Diese Anleitung richtet nur SharePoint, den Flow und die Entra-Berechtigung ein. Solange HeLP Desk und die Schüler-App das Punktekonto noch nicht kennen, merkt niemand etwas davon.
+Diese Anleitung richtet SharePoint, den Flow und die Entra-Berechtigung ein.
+
+**Stand 09.12.2026:** Schritte 1 bis 4 sind auf der HeLP-Site erledigt. Die Schülergruppe ist die Microsoft-365-Gruppe *HeLP Lernprofis* (SharePoint-Id 468), die Stufe „Einreichen“ hat die Id 1073741926. Offen sind Flow 3 (Schritt 5) und die Entra-Berechtigung (Schritt 6).
+
+Was ohne die offenen Schritte passiert:
+- **Ohne Flow 3** sehen Lernende ihre Anwesenheit nicht. Die App findet ihr Punktekonto dann über ihre Kursteams (braucht `EduRoster.ReadBasic` wie die Selbstorganisation), Punkte und Einreichen funktionieren.
+- **Ohne `Sites.ReadWrite.All`** sehen Lernende Kontostand und Challenges, beim Einreichen kommt „Einreichen ist noch nicht freigeschaltet“.
 
 ## Überblick
 

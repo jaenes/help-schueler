@@ -16,7 +16,7 @@ Weil der Code auf Expo/React Native basiert, kann daraus später ohne Neubau auc
 config.json              Mandant, App-ID, Web-Adresse, API-Adresse (zentrale Einstellungen)
 src/app/                 Bildschirme (Expo Router)
   index.tsx              Start/Anmeldung (Teams: automatisch, ?demo=1: Testdaten)
-  (tabs)/                Module: Dashboard, Coaching (nur Handy), Prozessreflexion, Selbstorganisation
+  (tabs)/                Module: Dashboard, Coaching (nur Handy), Prozessreflexion, Selbstorganisation, Punktekonto
   kompetenz/[key].tsx    Erklärtexte der Kompetenzen
 src/components/          Ringe, Kacheln, Netzdiagramm, Verlauf …
 src/lib/                 Lerntyp-Logik, Datenmodell, Anmeldung (teams.web.ts), API, Modul-Register
@@ -54,9 +54,11 @@ cd backend && npm install && npm test   # Spalten-Mapping des Backends
 
 Kanban, Eisenhower-Matrix und Wochenkalender für Teams-Aufgaben und eigene TODOs. Logik in `src/lib/planung.ts` (getestet), Graph in `src/lib/planungGraph.ts`, Oberfläche in `src/components/orga/`. Einrichtung und benötigte Berechtigungen: [SELBSTORGA-EINRICHTUNG.md](SELBSTORGA-EINRICHTUNG.md).
 
-## Punktekonto (in Vorbereitung)
+## Punktekonto
 
-Bonussystem für einen HeLP-Plan: Challenges einreichen, Lehrkraft bestätigt in HeLP Desk, Punkte ergeben eine Note. SharePoint-Listen, Rechte und Flow: [PUNKTEKONTO-EINRICHTUNG.md](PUNKTEKONTO-EINRICHTUNG.md). Das Modul in der App folgt.
+Bonussystem für einen HeLP-Plan: Die Lehrkraft richtet es in HeLP Desk im Plan ein und startet es je Kursteam. In der App sehen Lernende ihren Kontostand mit Note und Abstand zur nächsten Stufe, ihre Anwesenheit und die Challenges. Sie reichen erledigte Challenges ein (Tag, kurze Notiz, bei eigener Idee ein Punktevorschlag) und verfolgen den Status. Was SharePoint nicht erzwingen kann (Wochenlimit, Höchstzahl je Challenge, Anwesenheit, Zeitraum), prüft die App vor dem Absenden.
+
+Logik in `src/lib/punktekonto.ts` (getestet, dieselben Regeln wie HeLP Desk), Graph in `src/lib/punktekontoGraph.ts`, Oberfläche in `src/app/(tabs)/punktekonto.tsx` und `src/components/punkte/`. Gelesen wird mit den normalen Rechten, das Schreibrecht (`Sites.ReadWrite.All`, delegiert) fordert die App erst beim Einreichen an. SharePoint-Listen, Rechte und Flow: [PUNKTEKONTO-EINRICHTUNG.md](PUNKTEKONTO-EINRICHTUNG.md).
 
 ## Offene Punkte
 
