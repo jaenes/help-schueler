@@ -54,6 +54,10 @@ cd backend && npm install && npm test   # Spalten-Mapping des Backends
 
 Kanban, Eisenhower-Matrix und Wochenkalender für Teams-Aufgaben und eigene TODOs. Logik in `src/lib/planung.ts` (getestet), Graph in `src/lib/planungGraph.ts`, Oberfläche in `src/components/orga/`. Einrichtung und benötigte Berechtigungen: [SELBSTORGA-EINRICHTUNG.md](SELBSTORGA-EINRICHTUNG.md).
 
+## Punktekonto (in Vorbereitung)
+
+Bonussystem für einen HeLP-Plan: Challenges einreichen, Lehrkraft bestätigt in HeLP Desk, Punkte ergeben eine Note. SharePoint-Listen, Rechte und Flow: [PUNKTEKONTO-EINRICHTUNG.md](PUNKTEKONTO-EINRICHTUNG.md). Das Modul in der App folgt.
+
 ## Offene Punkte
 
 - Das Backend ist noch nicht mit dem echten Mandanten getestet. Die Spaltennamen sind geprüft, die Abfrage der „User Information List“ noch nicht.
