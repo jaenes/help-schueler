@@ -91,6 +91,9 @@ test('Reflexion: Partner bei PA genau einer, bei GA mindestens zwei, Sonstiges b
   f = pruefeReflexion({ ...r, methodeSonstiges: 'Comic', sozialform: 'GA', mitWem: ['Ada'] });
   assert.ok(f.some((x) => x.includes('mindestens zwei')));
   assert.deepEqual(pruefeReflexion({ ...r, methode: METHODE_PLAN, sozialform: 'GA', mitWem: ['Ada', 'Ben'] }), []);
+  // vorgegebene Methode: keine Begründung nötig
+  assert.deepEqual(pruefeReflexion({ ...r, methode: METHODE_PLAN, methodeWarum: '', sozialform: 'GA', mitWem: ['Ada', 'Ben'] }), []);
+  assert.ok(pruefeReflexion({ ...r, methode: 'Mindmap', methodeWarum: '', sozialform: 'GA', mitWem: ['Ada', 'Ben'] }).some((x) => x.includes('Methode entschieden')));
   assert.ok(pruefeReflexion({ ...r, antwort: 'weiß nicht' }).some((x) => x.includes('1 bis 3 Sätzen')));
 });
 

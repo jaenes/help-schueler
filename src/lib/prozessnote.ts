@@ -292,7 +292,8 @@ export function pruefeReflexion(r: LaReflexion): string[] {
   if (kurz(r.antwort)) f.push('Beantworte die Frage der Lernaufgabe in 1 bis 3 Sätzen.');
   if (!r.methode) f.push('Wähle die Methode, die du genutzt hast.');
   else if (r.methode === METHODE_SONSTIGES && !r.methodeSonstiges.trim()) f.push('Schreib bei „Sonstiges“ dazu, welche Methode es war.');
-  if (r.methode && kurz(r.methodeWarum)) f.push('Begründe kurz, warum du dich für diese Methode entschieden hast.');
+  // Ist die Methode im Plan vorgegeben, gibt es nichts zu begründen
+  if (r.methode && r.methode !== METHODE_PLAN && kurz(r.methodeWarum)) f.push('Begründe kurz, warum du dich für diese Methode entschieden hast.');
   if (!r.sozialform) f.push('Wähle die Sozialform.');
   else {
     if (r.sozialform === 'PA' && r.mitWem.length !== 1) f.push('Wähle, mit wem du in Partnerarbeit gearbeitet hast.');
