@@ -19,7 +19,7 @@ export interface Modul {
 export const MODULE: Modul[] = [
   { route: 'index', titel: 'Dashboard', icon: 'view-dashboard-outline' },
   { route: 'coaching', titel: 'Coaching', icon: 'message-text-outline', nurHandy: true },
-  { route: 'prozessreflexion', titel: 'Prozessreflexion', kurz: 'Reflexion', icon: 'cog-sync-outline', inVorbereitung: true },
+  { route: 'prozessreflexion', titel: 'Prozessreflexion', kurz: 'Reflexion', icon: 'cog-sync-outline' },
   { route: 'punktekonto', titel: 'Punktekonto', kurz: 'Punkte', icon: 'medal-outline' },
   { route: 'selbstorga', titel: 'Selbstorganisation', kurz: 'Orga', icon: 'calendar-check-outline' },
 ];

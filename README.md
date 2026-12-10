@@ -16,7 +16,7 @@ Weil der Code auf Expo/React Native basiert, kann daraus später ohne Neubau auc
 config.json              Mandant, App-ID, Web-Adresse, API-Adresse (zentrale Einstellungen)
 src/app/                 Bildschirme (Expo Router)
   anmelden.tsx           Anmeldung (Teams: automatisch, ?demo=1: Testdaten)
-  (tabs)/                Module: Dashboard, Coaching (nur Handy), Prozessreflexion, Selbstorganisation, Punktekonto
+  (tabs)/                Module: Dashboard, Coaching (nur Handy), Prozessreflexion, Punktekonto, Selbstorganisation
   kompetenz/[key].tsx    Erklärtexte der Kompetenzen
 src/components/          Ringe, Kacheln, Netzdiagramm, Verlauf …
 src/lib/                 Lerntyp-Logik, Datenmodell, Anmeldung (teams.web.ts), API, Modul-Register
@@ -37,7 +37,7 @@ npx tsc --noEmit         # Typprüfung
 cd backend && npm install && npm test   # Spalten-Mapping des Backends
 ```
 
-## Neues Modul hinzufügen (z. B. Prozessreflexion)
+## Neues Modul hinzufügen
 
 1. Den Bildschirm in `src/app/(tabs)/<name>.tsx` anlegen.
 2. Das Modul in `src/lib/module.ts` eintragen. Den Eintrag `inVorbereitung` dabei entfernen.
@@ -66,3 +66,7 @@ Logik in `src/lib/punktekonto.ts` (getestet, dieselben Regeln wie HeLP Desk), Gr
 - Die Anmeldung über Teams ist nach Microsoft-Doku umgesetzt (Nested App Authentication mit Rückfall auf klassisches Teams-SSO). Getestet werden kann sie erst mit der echten App-Registrierung.
 - Die Kompetenz-Icons sind Platzhalter, die SVGs aus der Power App fehlen noch.
 - `datenschutz.html` muss mit dem Datenschutzbeauftragten abgestimmt werden.
+
+## Prozessreflexion
+
+In HeLP Desk heißt das Verfahren *Prozessnote*, in der App *Prozessreflexion*. Es macht den Arbeitsprozess zu einem HeLP-Plan sichtbar und bewertbar, unabhängig vom Ergebnis. Die Lehrkraft schaltet sie in HeLP Desk im Plan ein und startet sie je Kursteam. In der App (Modul „Prozessreflexion“, nach Fach sortiert) füllen Lernende zuerst eine **Zielvereinbarung** aus (3 Kompetenzen aus dem Plan, 1–2 aus dem Raster, Methoden und Sozialformen mit Begründung), reflektieren dann **jede Lernaufgabe** (Antwort auf die Frage in 1–3 Sätzen, Methode, Sozialform mit wem und warum; Vertiefungen freiwillig) und schließen mit der **Abschlussreflexion** und einer Selbsteinschätzung ab. Abgeschickt ist abgeschickt – bis dahin bleibt ein Entwurf auf dem Gerät; gibt die Lehrkraft einen Teil zurück, wird er neu geschrieben. Die Methoden kommen aus der Methodenbox (Liste „Methoden“), ergänzt um Grundformen. Logik in `src/lib/prozessnote.ts` (getestet), Graph in `src/lib/prozessnoteGraph.ts`, Oberfläche in `src/components/prozess/`. Einrichtung: [PROZESSNOTE-EINRICHTUNG.md](PROZESSNOTE-EINRICHTUNG.md).
