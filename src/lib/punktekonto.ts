@@ -25,6 +25,8 @@ export interface Challenge {
 export interface Notenstufe { min: number; max: number; note: number }
 
 export interface Konfiguration {
+  /** Fach aus dem HeLP-Plan, z. B. „Mathe“; leer bei älteren Konten */
+  fach: string;
   thema: string;
   skala: Skala;
   wochenlimit: number | null;
@@ -119,6 +121,7 @@ export function leseKonfiguration(roh: unknown): Konfiguration {
   const liste = (v: unknown) => (Array.isArray(v) ? v : []) as Record<string, unknown>[];
   const skala = r.skala === 'note' || r.skala === 'punkte' ? r.skala : 'mss';
   return {
+    fach: String(r.fach ?? '').trim(),
     thema: String(r.thema ?? ''),
     skala,
     wochenlimit: zahl(r.wochenlimit, null),

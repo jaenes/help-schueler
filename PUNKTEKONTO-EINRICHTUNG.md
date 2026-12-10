@@ -195,6 +195,7 @@ HeLP Desk schreibt sie beim Starten des Kontos aus dem Plan. Die Schüler-App li
 ```json
 {
   "format": "help-punktekonto/1",
+  "fach": "Sport",
   "thema": "Ausdauer",
   "skala": "mss",
   "wochenlimit": 2,

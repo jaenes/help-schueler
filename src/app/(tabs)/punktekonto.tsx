@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { useMemo, useState } from 'react';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { Hinweis, Knopf, Segmente } from '../../components/orga/gemeinsam';
+import { Hinweis, Knopf } from '../../components/orga/gemeinsam';
 import { Einreichen } from '../../components/punkte/Einreichen';
 import { NotePlakette, StatusPille, noteFarbe } from '../../components/punkte/gemeinsam';
 import { Ring } from '../../components/Ring';
@@ -18,11 +18,17 @@ import { heuteIso, usePunktekonto } from '../../lib/usePunktekonto';
 export default function Punktekonto() {
   const p = usePunktekonto();
   const { geraet } = useGeraet();
-  const [gewaehlt, setGewaehlt] = useState<string | null>(null);
-  const [challenge, setChallenge] = useState<Challenge | null>(null);
+  const [offen, setOffen] = useState<Set<string>>(() => new Set());
+  const [wahl, setWahl] = useState<{ kontoId: string; c: Challenge } | null>(null);
   const heute = heuteIso();
 
-  const daten = p.konten.find((k) => k.konto.id === gewaehlt) ?? p.konten[0] ?? null;
+  const mehrere = p.konten.length > 1;
+  const umschalten = (id: string) => setOffen((alt) => {
+    const neu = new Set(alt);
+    if (neu.has(id)) neu.delete(id); else neu.add(id);
+    return neu;
+  });
+  const fuerChallenge = p.konten.find((k) => k.konto.id === wahl?.kontoId) ?? null;
 
   if (p.laedt && !p.konten.length) return <Laden />;
   if (p.fehler && !p.konten.length) return <Fehler text={p.fehler} nochmal={p.neuLaden} />;
@@ -34,19 +40,19 @@ export default function Punktekonto() {
         contentContainerStyle={[styles.seite, !handy && { padding: 24 }]}
         refreshControl={<RefreshControl refreshing={p.laedt} onRefresh={p.neuLaden} tintColor={farben.primary} />}
       >
-        {p.konten.length > 1 ? (
-          <Segmente
-            werte={p.konten.map((k) => ({ key: k.konto.id, titel: k.konto.k.thema || k.konto.kursName || k.konto.titel }))}
-            aktiv={daten?.konto.id ?? ''}
-            onWahl={setGewaehlt}
-            style={!handy ? { maxWidth: 640 } : undefined}
-          />
-        ) : null}
         {p.hinweis ? <Hinweis text={p.hinweis} icon="account-check-outline" /> : null}
         {p.demo ? <Hinweis text="Demo: Einreichungen werden nicht gespeichert." icon="flask-outline" farbe={farben.textLeise} hintergrund="#EFEFF4" /> : null}
 
-        {daten ? (
-          <KontoAnsicht daten={daten} heute={heute} handy={handy} onChallenge={setChallenge} onNeuLaden={p.neuLaden} />
+        {mehrere ? (
+          p.konten.map((d) => offen.has(d.konto.id) ? (
+            <View key={d.konto.id} style={{ gap: 14 }}>
+              <KontoAnsicht daten={d} heute={heute} handy={handy} onChallenge={(c) => setWahl({ kontoId: d.konto.id, c })} onNeuLaden={p.neuLaden} onZuklappen={() => umschalten(d.konto.id)} />
+            </View>
+          ) : (
+            <KontoKarte key={d.konto.id} daten={d} handy={handy} onPress={() => umschalten(d.konto.id)} />
+          ))
+        ) : p.konten[0] ? (
+          <KontoAnsicht daten={p.konten[0]} heute={heute} handy={handy} onChallenge={(c) => setWahl({ kontoId: p.konten[0].konto.id, c })} onNeuLaden={p.neuLaden} />
         ) : (
           <View style={styles.leer}>
             <MaterialCommunityIcons name="medal-outline" size={56} color={farben.primary} />
@@ -57,26 +63,64 @@ export default function Punktekonto() {
         )}
       </ScrollView>
 
-      {daten ? (
+      {fuerChallenge ? (
         <Einreichen
-          daten={daten}
-          challenge={challenge}
+          daten={fuerChallenge}
+          challenge={wahl?.c ?? null}
           heute={heute}
           geraet={geraet}
-          onSchliessen={() => setChallenge(null)}
-          onEinreichen={(datum, notiz, ep) => p.einreichen(daten.konto.id, { challengeId: challenge!.id, datum, notiz, ep })}
+          onSchliessen={() => setWahl(null)}
+          onEinreichen={(datum, notiz, ep) => p.einreichen(fuerChallenge.konto.id, { challengeId: wahl!.c.id, datum, notiz, ep })}
         />
       ) : null}
     </>
   );
 }
 
-function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden }: {
+/** Zugeklappte Karte, wenn mehrere Punktekonten laufen: Fach, Thema, Kurs, Punkte, Note und wartende Einreichungen auf einen Blick. */
+function KontoKarte({ daten, handy, onPress }: { daten: KontoDaten; handy: boolean; onPress: () => void }) {
+  const { konto, teil, eintraege } = daten;
+  const k = konto.k;
+  const s = useMemo(() => stand(konto, eintraege, teil), [konto, eintraege, teil]);
+  const aktiv = konto.status === 'aktiv';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${k.fach ? `${k.fach}, ` : ''}${k.thema || konto.titel}, ${s.summe} Punkte${k.skala !== 'punkte' ? `, ${noteText(s.note, k.skala)}` : ''}${s.offen ? `, ${s.offen} ${s.offen === 1 ? 'wartet' : 'warten'} auf Bestätigung` : ''}. Aufklappen`}
+      onPress={onPress}
+      style={({ pressed }) => [styles.kk, !aktiv && { opacity: 0.7 }, pressed && { transform: [{ scale: 0.99 }] }]}
+    >
+      <View style={[styles.kkPunkte, handy && { width: 54, height: 54 }]}>
+        <Text style={[styles.kkZahl, handy && { fontSize: 19 }]}>{s.summe}</Text>
+        <Text style={styles.kkEinheit}>Punkte</Text>
+      </View>
+      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
+        <Text style={[styles.kkTitel, handy && { fontSize: 16 }]} numberOfLines={2}>
+          {k.fach ? <Text style={styles.kkFach}>{k.fach} · </Text> : null}
+          {k.thema || konto.titel}
+        </Text>
+        <Text style={styles.leise} numberOfLines={1}>{konto.kursName || 'Punktekonto'}{aktiv ? '' : ' · abgeschlossen'}</Text>
+        {s.offen ? (
+          <View style={styles.kkWartet}>
+            <MaterialCommunityIcons name="clock-outline" size={13} color="#B45309" />
+            <Text style={styles.kkWartetText}>{s.offen} {s.offen === 1 ? 'wartet' : 'warten'}{handy ? '' : ' auf Bestätigung'}</Text>
+          </View>
+        ) : null}
+      </View>
+      <NotePlakette note={s.note} skala={k.skala} />
+      <MaterialCommunityIcons name="chevron-down" size={26} color={farben.textLeise} />
+    </Pressable>
+  );
+}
+
+function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden, onZuklappen }: {
   daten: KontoDaten;
   heute: string;
   handy: boolean;
   onChallenge: (c: Challenge) => void;
   onNeuLaden: () => void;
+  /** Nur bei mehreren Konten: Kopf antippen klappt wieder zu */
+  onZuklappen?: () => void;
 }) {
   const { konto, teil, eintraege } = daten;
   const k = konto.k;
@@ -90,14 +134,26 @@ function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden }: {
   return (
     <>
       {/* Kontostand */}
-      <View style={[styles.held, handy && { padding: 18, gap: 14 }]}>
+      <Pressable
+        disabled={!onZuklappen}
+        onPress={onZuklappen}
+        accessibilityRole={onZuklappen ? 'button' : undefined}
+        accessibilityLabel={onZuklappen ? `${k.fach ? `${k.fach}, ` : ''}${k.thema || konto.titel}. Zuklappen` : undefined}
+        style={[styles.held, handy && { padding: 18, gap: 14 }]}
+      >
+        {onZuklappen ? (
+          <View style={styles.heldZu}><MaterialCommunityIcons name="chevron-up" size={24} color={farben.weiss} /></View>
+        ) : null}
         <Ring wert={s.summe} max={oben} groesse={handy ? 112 : 132} dicke={handy ? 11 : 13} farbe={farben.weiss} spur="rgba(255,255,255,0.28)">
           <Text style={[styles.heldZahl, handy && { fontSize: 32 }]}>{s.summe}</Text>
           <Text style={styles.heldEinheit}>Punkte</Text>
         </Ring>
         <View style={{ flex: 1, gap: 6, minWidth: 170 }}>
           <View style={styles.heldPille}><Text style={styles.heldPilleText}>{konto.kursName || 'Punktekonto'}{aktiv ? '' : ' · abgeschlossen'}</Text></View>
-          <Text style={styles.heldTitel}>{k.thema || konto.titel}</Text>
+          <Text style={[styles.heldTitel, onZuklappen && { paddingRight: 36 }]}>
+            {k.fach ? <Text style={styles.heldFach}>{k.fach} · </Text> : null}
+            {k.thema || konto.titel}
+          </Text>
           {k.skala !== 'punkte' ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <View style={styles.heldNote}><Text style={[styles.heldNoteText, { color: noteFarbe(s.note, k.skala) }]}>{noteText(s.note, k.skala)}</Text></View>
@@ -110,7 +166,7 @@ function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden }: {
             {aktiv ? `${rest ? `Noch ${rest} Termin${rest === 1 ? '' : 'e'}` : 'Letzter Termin vorbei'} · bis ${kurzDatum(konto.ende)}` : `Abgeschlossen am ${kurzDatum(konto.ende)}`}
           </Text>
         </View>
-      </View>
+      </Pressable>
 
       {/* Kennzahlen */}
       <View style={styles.kacheln}>
@@ -244,6 +300,16 @@ const styles = StyleSheet.create({
   heldPille: { alignSelf: 'flex-start', backgroundColor: 'rgba(255,255,255,0.2)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   heldPilleText: { color: farben.weiss, fontSize: 12, fontWeight: '700' },
   heldTitel: { color: farben.weiss, fontSize: 24, fontWeight: '900' },
+  heldFach: { color: 'rgba(255,255,255,0.78)' },
+  heldZu: { position: 'absolute', top: 14, right: 14, width: 36, height: 36, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.2)', alignItems: 'center', justifyContent: 'center', zIndex: 1 },
+  kk: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: farben.weiss, borderRadius: 22, padding: 14, borderLeftWidth: 5, borderLeftColor: farben.primary, ...schatten },
+  kkPunkte: { width: 62, height: 62, borderRadius: 31, backgroundColor: farben.primaryZart, alignItems: 'center', justifyContent: 'center' },
+  kkZahl: { fontSize: 22, fontWeight: '900', color: farben.primary },
+  kkEinheit: { fontSize: 10, fontWeight: '700', color: farben.primary, marginTop: -2 },
+  kkTitel: { fontSize: 18, fontWeight: '900', color: farben.text },
+  kkFach: { color: farben.primary },
+  kkWartet: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', backgroundColor: '#FEF3C7', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, marginTop: 3 },
+  kkWartetText: { fontSize: 12, fontWeight: '700', color: '#B45309' },
   heldNote: { backgroundColor: farben.weiss, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 5 },
   heldNoteText: { fontSize: 18, fontWeight: '900' },
   heldText: { color: farben.weiss, fontSize: 15, fontWeight: '600', flexShrink: 1 },
