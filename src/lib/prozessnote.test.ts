@@ -97,7 +97,7 @@ test('Reflexion: Partner bei PA genau einer, bei GA mindestens zwei, Sonstiges b
 test('Abschluss: Selbsteinschätzung passend zur Skala', () => {
   const a = { gelernt: 'Brüche addieren mit kgV', gutFunktioniert: 'Die Zeitplanung hat geklappt', andersMachen: 'Früher Fragen stellen', inhaltlich: 'Kürzen ändert den Wert nicht', selbstnote: 12 };
   assert.deepEqual(pruefeAbschluss(a, 'mss'), []);
-  assert.ok(pruefeAbschluss(a, 'note').some((x) => x.includes('Prozessnote')));
+  assert.ok(pruefeAbschluss(a, 'note').some((x) => x.includes('Arbeitsprozess')));
   assert.deepEqual(pruefeAbschluss({ ...a, selbstnote: 2 }, 'note'), []);
   assert.ok(pruefeAbschluss({ ...a, selbstnote: null }, 'mss').length === 1);
 });

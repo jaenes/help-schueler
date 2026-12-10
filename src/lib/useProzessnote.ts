@@ -62,8 +62,8 @@ export function useProzessnote(): ProzessnoteWert {
   const abschicken = useCallback(
     async (pnId: string, art: Art, laId: string, inhalt: Inhalt) => {
       const pn = noten.find((p) => p.id === pnId);
-      if (!pn) throw new ProzessFehler(404, 'Prozessnote nicht gefunden.');
-      if (pn.status !== 'aktiv') throw new ProzessFehler(409, 'Diese Prozessnote ist abgeschlossen.');
+      if (!pn) throw new ProzessFehler(404, 'Prozessreflexion nicht gefunden.');
+      if (pn.status !== 'aktiv') throw new ProzessFehler(409, 'Diese Prozessreflexion ist abgeschlossen.');
       let neu: Eintrag;
       if (demo) {
         neu = { id: `d${Date.now()}`, pnId, art, laId: art === 'la' ? laId : '', inhalt: inhalt as unknown as Record<string, unknown>, status: 'abgegeben', rueck: '', t: Date.now() };

@@ -311,7 +311,7 @@ export function pruefeAbschluss(a: Abschluss, skala: Skala): string[] {
   if (kurz(a.andersMachen)) f.push('Formuliere eine konkrete Konsequenz für den nächsten HeLP-Plan.');
   if (kurz(a.inhaltlich)) f.push('Schreib, was du inhaltlich gelernt hast und was dich überrascht hat.');
   const ok = a.selbstnote != null && (skala === 'note' ? a.selbstnote >= 1 && a.selbstnote <= 6 : a.selbstnote >= 0 && a.selbstnote <= 15);
-  if (!ok) f.push('Gib dir eine Prozessnote.');
+  if (!ok) f.push('Gib dir eine Note für deinen Arbeitsprozess.');
   return f;
 }
 

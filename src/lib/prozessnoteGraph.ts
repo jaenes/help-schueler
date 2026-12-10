@@ -47,7 +47,7 @@ async function anfrage<T>(token: string, pfad: string): Promise<T> {
   if (!res.ok) {
     if (res.status === 401) throw new ProzessFehler(401, 'Anmeldung abgelaufen.');
     if (res.status === 403) throw new ProzessFehler(403, 'Kein Zugriff. Bitte deine HeLP-Lehrkraft informieren.');
-    if (res.status === 404) throw new ProzessFehler(404, 'Die Prozessnote ist noch nicht eingerichtet.');
+    if (res.status === 404) throw new ProzessFehler(404, 'Die Prozessreflexion ist noch nicht eingerichtet.');
     throw new ProzessFehler(res.status, `Fehler beim Laden (${res.status}).`);
   }
   return (await res.json()) as T;

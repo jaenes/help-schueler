@@ -5,7 +5,7 @@ import type MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIco
  * Ein neues Modul = Datei in src/app/(tabs)/ + Eintrag hier.
  */
 export interface Modul {
-  route: 'index' | 'coaching' | 'prozessnote' | 'selbstorga' | 'punktekonto';
+  route: 'index' | 'coaching' | 'prozessreflexion' | 'selbstorga' | 'punktekonto';
   titel: string;
   /** Kurzer Name für die Tab-Leiste auf dem Handy. */
   kurz?: string;
@@ -19,7 +19,7 @@ export interface Modul {
 export const MODULE: Modul[] = [
   { route: 'index', titel: 'Dashboard', icon: 'view-dashboard-outline' },
   { route: 'coaching', titel: 'Coaching', icon: 'message-text-outline', nurHandy: true },
-  { route: 'prozessnote', titel: 'Prozessnote', kurz: 'Prozess', icon: 'cog-sync-outline' },
+  { route: 'prozessreflexion', titel: 'Prozessreflexion', kurz: 'Reflexion', icon: 'cog-sync-outline' },
   { route: 'punktekonto', titel: 'Punktekonto', kurz: 'Punkte', icon: 'medal-outline' },
   { route: 'selbstorga', titel: 'Selbstorganisation', kurz: 'Orga', icon: 'calendar-check-outline' },
 ];

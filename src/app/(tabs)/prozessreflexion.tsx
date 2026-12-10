@@ -19,7 +19,7 @@ const STATUS: Record<TeilStatus, { text: string; farbe: string; zart: string; ic
 };
 const datum = (t: number) => new Date(t).toLocaleDateString('de-DE', { weekday: 'short', day: '2-digit', month: '2-digit' });
 
-export default function Prozessnote() {
+export default function Prozessreflexion() {
   const p = useProzessnote();
   const { geraet } = useGeraet();
   const [offen, setOffen] = useState<Set<string>>(() => new Set());
@@ -56,8 +56,8 @@ export default function Prozessnote() {
         {!p.noten.length ? (
           <View style={styles.leer}>
             <MaterialCommunityIcons name="cog-sync-outline" size={56} color={farben.primary} />
-            <Text style={styles.leerTitel}>Noch keine Prozessnote</Text>
-            <Text style={styles.leerText}>Sobald deine Lehrkraft für einen HeLP-Plan die Prozessnote startet, vereinbarst du hier deine Ziele und reflektierst deine Lernaufgaben.</Text>
+            <Text style={styles.leerTitel}>Noch keine Prozessreflexion</Text>
+            <Text style={styles.leerText}>Sobald deine Lehrkraft für einen HeLP-Plan die Prozessreflexion startet, vereinbarst du hier deine Ziele und reflektierst deine Lernaufgaben.</Text>
             <Knopf text="Aktualisieren" icon="refresh" art="leise" onPress={p.neuLaden} />
           </View>
         ) : (
@@ -113,7 +113,7 @@ function Karte({ pn, s, handy, onPress }: { pn: Pn; s: PnStand; handy: boolean; 
           {pn.k.fach ? <Text style={{ color: farben.primary }}>{pn.k.fach} · </Text> : null}
           {pn.k.thema || pn.titel}
         </Text>
-        <Text style={styles.leise} numberOfLines={1}>{pn.kursName || 'Prozessnote'}{aktiv ? '' : ' · abgeschlossen'}</Text>
+        <Text style={styles.leise} numberOfLines={1}>{pn.kursName || 'Prozessreflexion'}{aktiv ? '' : ' · abgeschlossen'}</Text>
         {s.naechstes ? (
           <View style={[styles.pille, { backgroundColor: s.naechstes.text.includes('überarbeiten') ? farben.primaryZart : '#FEF3C7' }]}>
             <MaterialCommunityIcons name="arrow-right" size={13} color={s.naechstes.text.includes('überarbeiten') ? farben.primary : '#B45309'} />
@@ -138,7 +138,7 @@ function Ansicht({ pn, s, handy, onTeil, onZuklappen }: { pn: Pn; s: PnStand; ha
           <Text style={styles.heldEinheit}>Schritte</Text>
         </Ring>
         <View style={{ flex: 1, gap: 6, minWidth: 170 }}>
-          <View style={styles.heldPille}><Text style={styles.heldPilleText}>{pn.kursName || 'Prozessnote'}{aktiv ? '' : ' · abgeschlossen'}</Text></View>
+          <View style={styles.heldPille}><Text style={styles.heldPilleText}>{pn.kursName || 'Prozessreflexion'}{aktiv ? '' : ' · abgeschlossen'}</Text></View>
           <Text style={[styles.heldTitel, onZuklappen && { paddingRight: 36 }, handy && { fontSize: 20 }]}>
             {pn.k.fach ? <Text style={{ color: 'rgba(255,255,255,0.78)' }}>{pn.k.fach} · </Text> : null}
             {pn.k.thema || pn.titel}

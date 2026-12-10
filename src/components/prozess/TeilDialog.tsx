@@ -105,7 +105,7 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
                 {!lesen && !zurueck ? (
                   <Hinweis text="Dein Entwurf bleibt auf diesem Gerät, bis du abschickst. Danach kannst du nichts mehr ändern, nur noch ansehen." icon="content-save-outline" farbe={farben.textLeise} hintergrund="#F4F4F7" />
                 ) : null}
-                {pn.status !== 'aktiv' && !fertig ? <Hinweis text="Diese Prozessnote ist abgeschlossen." icon="lock-outline" /> : null}
+                {pn.status !== 'aktiv' && !fertig ? <Hinweis text="Diese Prozessreflexion ist abgeschlossen." icon="lock-outline" /> : null}
 
                 {art === 'ziel' ? <ZielForm pn={pn} z={inhalt as Ziel} setze={setze} methoden={methoden} lesen={lesen} /> : null}
                 {art === 'la' && la ? <ReflexionForm pn={pn} frage={la.titel} planSozialform={la.sozialform} r={inhalt as LaReflexion} setze={setze} methoden={methoden} ich={ich} lesen={lesen} /> : null}
@@ -315,7 +315,7 @@ function AbschlussForm({ pn, a, setze, lesen, ziel }: { pn: Prozessnote; a: Absc
         <Textfeld lesen={lesen} wert={a.inhaltlich} onAendern={(w) => setze({ inhaltlich: w })} zeilen={3} />
       </View>
       <View style={styles.abschnitt}>
-        <Frage nummer={5} titel="Welche Prozessnote würdest du dir geben?" hilfe={skala === 'note' ? 'Note 1 bis 6' : 'Notenpunkte 0 bis 15'} />
+        <Frage nummer={5} titel="Welche Note würdest du dir für deinen Arbeitsprozess geben?" hilfe={skala === 'note' ? 'Note 1 bis 6' : 'Notenpunkte 0 bis 15'} />
         {lesen ? (
           <View style={styles.lesenNote}><Text style={styles.lesenNoteText}>{selbstnoteText(a.selbstnote, skala)}</Text></View>
         ) : (

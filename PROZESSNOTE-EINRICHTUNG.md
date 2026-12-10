@@ -1,11 +1,11 @@
 # Prozessnote einrichten (SharePoint-Listen, Rechte)
 
-Die Prozessnote macht den Arbeitsprozess zu einem HeLP-Plan sichtbar und bewertbar, unabhängig vom Ergebnis. Lernende vereinbaren Ziele, reflektieren jede Lernaufgabe und schließen mit einer Abschlussreflexion ab. Die Lehrkraft bewertet in HeLP Desk mit Kriterien K1–K4 und der Abgabe-Pünktlichkeit; daraus wird ein Notenvorschlag.
+Die Prozessnote macht den Arbeitsprozess zu einem HeLP-Plan sichtbar und bewertbar, unabhängig vom Ergebnis. In der Schüler-App heißt das Modul **Prozessreflexion**. Lernende vereinbaren Ziele, reflektieren jede Lernaufgabe und schließen mit einer Abschlussreflexion ab. Die Lehrkraft bewertet in HeLP Desk mit Kriterien K1–K4 und der Abgabe-Pünktlichkeit; daraus wird ein Notenvorschlag.
 
 | Wer | Was |
 |---|---|
 | **HeLP Desk** (Lehrkraft) | Prozessnote im Plan einschalten und einstellen, je Kursteam starten, Reflexionen lesen, zurückgeben, bewerten, KI-Prüfung, CSV-Export |
-| **Schüler-App** (Modul „Prozessnote“) | Zielvereinbarung, Reflexion je Lernaufgabe, Abschlussreflexion mit Selbsteinschätzung; Entwürfe bleiben bis zum Abschicken auf dem Gerät |
+| **Schüler-App** (Modul „Prozessreflexion“) | Zielvereinbarung, Reflexion je Lernaufgabe, Abschlussreflexion mit Selbsteinschätzung; Entwürfe bleiben bis zum Abschicken auf dem Gerät |
 | **SharePoint** (Site HeLP) | drei Listen, siehe unten |
 | **Methodenbox** (Site Methodenbox) | Liste „Methoden“ – die App liest sie für die Methodenauswahl |
 
@@ -114,7 +114,7 @@ Mit einer Lehrkraft in HeLP Desk:
 - [ ] In „HeLP Prozessnoten“ steht ein Eintrag mit Konfiguration; in „HeLP Prozessnoten-Bewertung“ je Mitglied einer.
 
 Mit einem Testschüler:
-- [ ] Die App zeigt die Prozessnote unter **Prozessnote**, sortiert nach Fach.
+- [ ] Die App zeigt sie unter **Prozessreflexion**, sortiert nach Fach.
 - [ ] Zielvereinbarung abschicken → danach nur noch ansehen.
 - [ ] In „HeLP Reflexionen“ ist der Eintrag sichtbar, aber nicht bearbeitbar oder löschbar.
 - [ ] „HeLP Prozessnoten-Bewertung“ ist nicht erreichbar.
