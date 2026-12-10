@@ -4,7 +4,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View
 import type { Geraet } from '../../lib/layout';
 import {
   aktuell, alleKompetenzen, alsAbschluss, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
-  METHODE_SONSTIGES, METHODEN_GRUPPEN, offeneRueckgabe, pruefeAbschluss, pruefeReflexion, pruefeZiel, selbstnoteText, SOZIALFORMEN,
+  METHODE_PLAN, METHODE_SONSTIGES, METHODEN_GRUPPEN, offeneRueckgabe, pruefeAbschluss, pruefeReflexion, pruefeZiel, selbstnoteText, SOZIALFORMEN,
   type Abschluss, type Art, type Eintrag, type Inhalt, type LaReflexion, type Methode, type Prozessnote, type Sozialform, type Ziel,
 } from '../../lib/prozessnote';
 import { ladeEntwurf, speichereEntwurf } from '../../lib/useProzessnote';
@@ -264,9 +264,9 @@ function ReflexionForm({ pn, frage, planSozialform, r, setze, methoden, ich, les
       </View>
       <View style={styles.abschnitt}>
         <Frage nummer={2} titel="Methodische Arbeit: welche Methode hast du genutzt?" />
-        <MethodenWahl methoden={methoden} gewaehlt={r.methode ? [r.methode] : []} lesen={lesen} onWahl={(m) => setze({ methode: r.methode === m ? '' : m })} />
+        <MethodenWahl methoden={methoden} gewaehlt={r.methode ? [r.methode] : []} lesen={lesen} onWahl={(m) => setze({ methode: r.methode === m ? '' : m, ...(m === METHODE_PLAN ? { methodeWarum: '' } : {}) })} />
         {r.methode === METHODE_SONSTIGES ? <Textfeld lesen={lesen} label="Welche?" wert={r.methodeSonstiges} onAendern={(w) => setze({ methodeSonstiges: w })} platzhalter="z. B. Comic, Quiz, Lernvideo angeschaut …" zeilen={1} /> : null}
-        <Textfeld lesen={lesen} label="Begründe knapp, warum du dich für diese Methode entschieden hast" wert={r.methodeWarum} onAendern={(w) => setze({ methodeWarum: w })} platzhalter="Warum diese Methode?" zeilen={2} />
+        {r.methode === METHODE_PLAN ? null : <Textfeld lesen={lesen} label="Begründe knapp, warum du dich für diese Methode entschieden hast" wert={r.methodeWarum} onAendern={(w) => setze({ methodeWarum: w })} platzhalter="Warum diese Methode?" zeilen={2} />}
       </View>
       <View style={styles.abschnitt}>
         <Frage nummer={3} titel="Welche Sozialform hast du gewählt?" hilfe={planSozialform && planSozialform !== 'frei' ? `Im Plan steht: ${planSozialform}` : undefined} />
