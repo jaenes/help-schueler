@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
 import { Redirect, Tabs } from 'expo-router';
 import { BottomTabBar } from 'expo-router/tabs';
-import { Image, Pressable, Text, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native';
 import { useAuth } from '../../lib/auth';
 import { seitenleisteBreite, useGeraet } from '../../lib/layout';
 import { MODULE } from '../../lib/module';
@@ -10,7 +10,10 @@ import { farben } from '../../lib/theme';
 export default function TabLayout() {
   const { status, abmelden } = useAuth();
   const { geraet } = useGeraet();
-  if (status !== 'angemeldet' && status !== 'demo' && status !== 'teams') return <Redirect href="/" />;
+  // Erst warten, bis die Anmeldung geklärt ist – sonst springt ein Neuladen auf die Anmeldeseite.
+  // Die Anmeldeseite hat eine eigene Adresse; „/“ ist das Dashboard dieser Gruppe (sonst Endlosschleife).
+  if (status === 'laedt') return <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: farben.hintergrund }}><ActivityIndicator color={farben.primary} /></View>;
+  if (status !== 'angemeldet' && status !== 'demo' && status !== 'teams') return <Redirect href="/anmelden" />;
 
   const breit = geraet !== 'handy';
   return (

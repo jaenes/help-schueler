@@ -15,7 +15,7 @@ Weil der Code auf Expo/React Native basiert, kann daraus später ohne Neubau auc
 ```
 config.json              Mandant, App-ID, Web-Adresse, API-Adresse (zentrale Einstellungen)
 src/app/                 Bildschirme (Expo Router)
-  index.tsx              Start/Anmeldung (Teams: automatisch, ?demo=1: Testdaten)
+  anmelden.tsx           Anmeldung (Teams: automatisch, ?demo=1: Testdaten)
   (tabs)/                Module: Dashboard, Coaching (nur Handy), Prozessreflexion, Punktekonto, Selbstorganisation
   kompetenz/[key].tsx    Erklärtexte der Kompetenzen
 src/components/          Ringe, Kacheln, Netzdiagramm, Verlauf …

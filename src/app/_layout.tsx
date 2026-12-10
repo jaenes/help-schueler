@@ -10,7 +10,7 @@ export default function RootLayout() {
       <DatenProvider>
         <StatusBar style="dark" />
         <Stack screenOptions={{ headerTintColor: farben.primary, contentStyle: { backgroundColor: farben.hintergrund } }}>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="anmelden" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
           <Stack.Screen name="kompetenz/[key]" options={{ presentation: 'modal', title: '' }} />
         </Stack>
