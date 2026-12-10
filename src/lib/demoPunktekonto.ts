@@ -22,6 +22,7 @@ export function demoPunktekonto(): KontoDaten[] {
     status: 'aktiv',
     k: leseKonfiguration({
       format: 'help-punktekonto/1',
+      fach: 'Sport',
       thema: 'Ausdauer',
       skala: 'mss',
       wochenlimit: 2,
@@ -74,5 +75,57 @@ export function demoPunktekonto(): KontoDaten[] {
     eintrag('manager', da[da.length - 2], 'bestaetigt'),
     eintrag('mitarbeit', da[da.length - 1], 'eingereicht', { notiz: 'Habe heute die Zeit gestoppt und mitgemacht' }),
   ].filter((e) => e.datum);
-  return [{ konto, teil, eintraege }];
+  return [{ konto, teil, eintraege }, zweitesKonto()];
+}
+
+/** Zweites Konto, damit die Kartenliste in der Demo zu sehen ist: Noten 1–6, kein Wochenlimit. */
+function zweitesKonto(): KontoDaten {
+  const konto: Konto = {
+    id: '2',
+    titel: 'Bruchrechnung · Mathe 11a',
+    kursName: 'Mathe 11a',
+    beginn: tag(-20),
+    ende: tag(30, true),
+    status: 'aktiv',
+    k: leseKonfiguration({
+      format: 'help-punktekonto/1',
+      fach: 'Mathe',
+      thema: 'Bruchrechnung',
+      skala: 'note',
+      wochenlimit: null,
+      anwesenheitPflicht: true,
+      ideeMaxEp: 8,
+      rhythmus: [
+        { wochentag: 2, beginn: '08:00', ende: '09:30' },
+        { wochentag: 4, beginn: '11:30', ende: '13:00' },
+      ],
+      ausfall: [],
+      challenges: [
+        ['mitarbeit', 'starter', '⚡', 'Mitarbeit', 4, 10, false, 'Aktiv dabei, fragt nach, arbeitet die Übungszeit durch.'],
+        ['erklaeren', 'starter', '🤝', 'Erklär-Profi', 3, 5, false, 'Einer Mitschülerin oder einem Mitschüler einen Rechenweg erklärt.'],
+        ['erklaervideo', 'wildcard', '🎬', 'Erklärvideo', 10, 1, true, 'Kurzes Video zu einer Rechenregel, max. 3 Minuten.'],
+        ['idee', 'idee', '💡', 'Deine Idee', null, 1, true, 'Deine Idee passt zum Thema und bringt den Unterricht voran.'],
+      ].map(([id, kategorie, icon, name, ep, max, absprache, beschreibung]) => ({ id, kategorie, icon, name, ep, max, absprache, beschreibung })),
+      notentabelle: [[40, 999, 1], [32, 39, 2], [24, 31, 3], [16, 23, 4], [8, 15, 5], [0, 7, 6]].map(([min, max, note]) => ({ min, max, note })),
+    }),
+  };
+  const vergangen = termine(konto, tag(-1));
+  const anw: Record<string, boolean> = {};
+  vergangen.forEach((d) => (anw[d] = true));
+  let n = 100;
+  const eintrag = (challengeId: string, datum: string, status: Eintrag['status']): Eintrag => {
+    const c = konto.k.challenges.find((x) => x.id === challengeId)!;
+    return {
+      id: `d${++n}`, kontoId: konto.id, mail: DEMO_ICH, titel: c.name, challengeId, ep: c.ep, datum, notiz: '', status, grund: '',
+      t: new Date(datum).getTime() + 3600e3, von: DEMO_ICH, vonId: 'ich', geaendertId: status === 'eingereicht' ? 'ich' : 'lehrkraft',
+    };
+  };
+  const eintraege: Eintrag[] = [
+    eintrag('mitarbeit', vergangen[0], 'bestaetigt'),
+    eintrag('erklaeren', vergangen[1], 'bestaetigt'),
+    eintrag('mitarbeit', vergangen[2], 'bestaetigt'),
+    eintrag('mitarbeit', vergangen[vergangen.length - 1], 'eingereicht'),
+    eintrag('erklaeren', vergangen[vergangen.length - 1], 'eingereicht'),
+  ].filter((e) => e.datum);
+  return { konto, teil: { id: 't2', kontoId: konto.id, anw }, eintraege };
 }
