@@ -8,7 +8,7 @@ import { farben } from '../lib/theme';
 export default function Anmeldung() {
   const { status, anmelden, demoStarten, fehler, bereit } = useAuth();
 
-  if (status === 'angemeldet' || status === 'demo' || status === 'teams') return <Redirect href="/(tabs)" />;
+  if (status === 'angemeldet' || status === 'demo' || status === 'teams') return <Redirect href="/" />;
   if (status === 'laedt') return <View style={styles.mitte}><ActivityIndicator color={farben.primary} /></View>;
 
   return (
