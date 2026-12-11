@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  aktuell, leereReflexion, leeresZiel, leseKonfiguration, methodenListe, METHODE_PLAN, METHODE_SONSTIGES, METHODENBOX_EINGEBAUT, offeneRueckgabe,
+  aktuell, alsAbschluss, leererAbschluss, leereReflexion, leeresZiel, leseKonfiguration, methodenListe, METHODE_PLAN, METHODE_SONSTIGES, METHODENBOX_EINGEBAUT, offeneRueckgabe,
   pruefeAbschluss, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
 } from './prozessnote.ts';
 
@@ -98,11 +98,23 @@ test('Reflexion: Partner bei PA genau einer, bei GA mindestens zwei, Sonstiges b
 });
 
 test('Abschluss: Selbsteinschätzung passend zur Skala', () => {
-  const a = { gelernt: 'Brüche addieren mit kgV', gutFunktioniert: 'Die Zeitplanung hat geklappt', andersMachen: 'Früher Fragen stellen', inhaltlich: 'Kürzen ändert den Wert nicht', selbstnote: 12 };
+  const a = {
+    gelernt: 'Brüche addieren mit kgV', gutFunktioniert: 'Die Zeitplanung hat geklappt', andersMachen: 'Früher Fragen stellen', inhaltlich: 'Kürzen ändert den Wert nicht',
+    konsolidierung: 'ja' as const, konsolidierungWie: 'Ergebnis vorgestellt, Feedback geholt', handlungsprodukt: 'teilweise' as const, handlungsproduktWie: 'Ein Beispiel ergänzt', selbstnote: 12,
+  };
   assert.deepEqual(pruefeAbschluss(a, 'mss'), []);
   assert.ok(pruefeAbschluss(a, 'note').some((x) => x.includes('Arbeitsprozess')));
   assert.deepEqual(pruefeAbschluss({ ...a, selbstnote: 2 }, 'note'), []);
   assert.ok(pruefeAbschluss({ ...a, selbstnote: null }, 'mss').length === 1);
+});
+
+test('Abschluss: Konsolidierung und Handlungsprodukt brauchen Einschätzung und Beispiel', () => {
+  const a = { ...leererAbschluss(), gelernt: 'Brüche addieren mit kgV', gutFunktioniert: 'Die Zeitplanung hat geklappt', andersMachen: 'Früher Fragen stellen', inhaltlich: 'Kürzen ändert den Wert nicht', selbstnote: 12 };
+  assert.equal(pruefeAbschluss(a, 'mss').length, 2);
+  assert.equal(pruefeAbschluss({ ...a, konsolidierung: 'nein', handlungsprodukt: 'ja' }, 'mss').length, 2);
+  assert.deepEqual(pruefeAbschluss({ ...a, konsolidierung: 'nein', konsolidierungWie: 'Ich war in beiden Phasen krank', handlungsprodukt: 'ja', handlungsproduktWie: 'Beispiel mit Nennern ergänzt' }, 'mss'), []);
+  // alte Abschlussreflexionen ohne die neuen Felder lassen sich weiter lesen
+  assert.equal(alsAbschluss({ gelernt: 'x', selbstnote: 10 }).konsolidierung, '');
 });
 
 test('Methodenliste: Plan zuerst, Sonstiges zuletzt, keine Doppelten aus der Methodenbox', () => {
