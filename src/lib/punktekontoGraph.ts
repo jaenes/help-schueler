@@ -1,5 +1,5 @@
 import { config } from './config';
-import { leseKonfiguration, type Einreichung, type Eintrag, type EintragStatus, type Konto, type Teilnahme } from './punktekonto';
+import { leseKonfiguration, type Anwesenheit, type Einreichung, type Eintrag, type EintragStatus, type Konto, type Teilnahme } from './punktekonto';
 
 /**
  * Punktekonto in SharePoint (Microsoft Graph, delegiert, mit den Rechten der angemeldeten Person).
@@ -78,8 +78,8 @@ const kontoAus = (it: Item): Konto => ({
 
 const teilAus = (it: Item): Teilnahme => {
   const a = json(it.fields.Anwesenheit);
-  const anw: Record<string, boolean> = {};
-  if (a && typeof a === 'object') for (const [d, v] of Object.entries(a)) if (typeof v === 'boolean') anw[d] = v;
+  const anw: Record<string, Anwesenheit> = {};
+  if (a && typeof a === 'object') for (const [d, v] of Object.entries(a)) if (typeof v === 'boolean' || v === 'u') anw[d] = v;
   return { id: String(it.id), kontoId: text(it.fields.KontoId), anw };
 };
 

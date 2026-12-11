@@ -229,17 +229,17 @@ Fachnote und eine daraus berechnete Gesamtnote stehen **nicht** in SharePoint. S
 ### Anwesenheit (`HeLP Punktekonto-Teilnahme` → `Anwesenheit`)
 
 ```json
-{ "2026-12-07": true, "2026-12-09": false }
+{ "2026-12-07": true, "2026-12-09": false, "2026-12-11": "u" }
 ```
 
-Nur Tage, an denen die Lehrkraft Anwesenheit erfasst hat. `true` = anwesend, `false` = gefehlt.
+Nur Tage, an denen die Lehrkraft Anwesenheit erfasst hat. `true` = anwesend, `false` = entschuldigt gefehlt, `"u"` = unentschuldigt gefehlt. Fehltage, die vor Einführung von `"u"` eingetragen wurden, stehen als `false` und gelten damit als entschuldigt.
 
 ### Auswerteregeln (HeLP Desk und Schüler-App rechnen gleich)
 
 1. **Wer hat eingereicht:** Maßgeblich ist „Erstellt von“ (`createdBy`) des Eintrags, nicht die Spalte `StudentEmail`. Weichen beide voneinander ab, zeigt HeLP Desk den Eintrag als auffällig an und zählt ihn nicht.
 2. **Was zählt:** Ein Eintrag zählt nur, wenn `Status` = `bestaetigt` **und** „Geändert von“ (`lastModifiedBy`) nicht die einreichende Person ist. Schüler:innen könnten einen Eintrag theoretisch gleich mit `bestaetigt` anlegen. Weil sie ihn danach nicht mehr ändern können, ist er dann von ihnen selbst zuletzt geändert und zählt nicht.
 3. **Kontostand** = Summe `EP` der zählenden Einträge des Kontos.
-4. **Anwesenheitsquote** = anwesende Tage / erfasste Tage. Unter 100 % wird die Notentabelle anteilig abgesenkt: `min` und `max` jeder Zeile werden mit der Quote multipliziert und gerundet, nur das `max` der obersten Zeile bleibt.
+4. **Quote für die Notentabelle** = (erfasste Tage − entschuldigte Fehltage) / erfasste Tage. Nur entschuldigte Fehltage senken sie; unentschuldigte zählen wie Anwesenheit, gleichen also nichts aus. An Fehltagen (beiden Arten) kann man bei `anwesenheitPflicht` nichts einreichen. Unter 100 % wird die Notentabelle anteilig abgesenkt: `min` und `max` jeder Zeile werden mit der Quote multipliziert und gerundet, nur das `max` der obersten Zeile bleibt.
 5. **Limits** (`max`, `wochenlimit`, Anwesenheit) prüft die Schüler-App beim Einreichen. SharePoint selbst kann sie nicht erzwingen; HeLP Desk weist beim Bestätigen auf Verstöße hin.
 
 ---

@@ -170,15 +170,30 @@ function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden, onZuklappe
 
       {/* Kennzahlen */}
       <View style={styles.kacheln}>
-        <Kachel klein={handy} zahl={teil && s.erfasst ? `${Math.round(s.quote * 100)} %` : '–'} text="anwesend" unter={teil && s.erfasst ? `${s.anwesend} von ${s.erfasst}` : 'noch nicht sichtbar'} farbe={s.quote < 1 ? '#B45309' : farben.gruen} />
+        <Kachel
+          klein={handy}
+          zahl={teil && s.erfasst ? `${Math.round((s.anwesend / s.erfasst) * 100)} %` : '–'}
+          text="anwesend"
+          unter={teil && s.erfasst ? `${s.anwesend} von ${s.erfasst}${s.entschuldigt ? ` · ${s.entschuldigt} entsch.` : ''}` : 'noch nicht sichtbar'}
+          farbe={s.unentschuldigt ? farben.rot : s.anwesend < s.erfasst ? '#B45309' : farben.gruen}
+        />
         <Kachel klein={handy} zahl={String(s.offen)} text="warten" unter="auf Bestätigung" farbe={s.offen ? '#B45309' : farben.textLeise} />
         {k.wochenlimit != null ? (
           <Kachel klein={handy} zahl={`${woche}/${k.wochenlimit}`} text="diese Woche" unter="eingereicht" farbe={woche >= k.wochenlimit ? farben.rot : farben.primary} />
         ) : null}
         <Kachel klein={handy} zahl={String(s.abgelehnt)} text="abgelehnt" unter="ohne Punkte" farbe={s.abgelehnt ? farben.rot : farben.textLeise} />
       </View>
-      {s.quote < 1 && k.skala !== 'punkte' ? (
-        <Hinweis text={`Du warst bei ${Math.round(s.quote * 100)} % der Termine da. Deshalb brauchst du für jede Stufe anteilig weniger Punkte.`} icon="information-outline" farbe={farben.primary} hintergrund={farben.primaryZart} />
+      {s.entschuldigt && k.skala !== 'punkte' ? (
+        <Hinweis
+          text={`Du hast ${s.entschuldigt === 1 ? 'einmal' : `${s.entschuldigt}-mal`} entschuldigt gefehlt. Deshalb brauchst du für jede Stufe nur ${Math.round(s.quote * 100)} % der Punkte.`}
+          icon="information-outline" farbe={farben.primary} hintergrund={farben.primaryZart}
+        />
+      ) : null}
+      {s.unentschuldigt ? (
+        <Hinweis
+          text={`${s.unentschuldigt === 1 ? 'Ein Fehltag ist' : `${s.unentschuldigt} Fehltage sind`} noch nicht entschuldigt. Dafür gibt es keinen Ausgleich – gib deine Entschuldigung bei deiner Lehrkraft ab.`}
+          icon="alert-circle-outline" farbe={farben.rot} hintergrund="#FEE2E2"
+        />
       ) : null}
 
       {/* Challenges */}

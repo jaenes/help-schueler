@@ -53,9 +53,15 @@ export interface Konto {
 export interface Teilnahme {
   id: string;
   kontoId: string;
-  /** JJJJ-MM-TT → anwesend (true) / gefehlt (false) */
-  anw: Record<string, boolean>;
+  /** JJJJ-MM-TT → anwesend (true) / entschuldigt gefehlt (false) / unentschuldigt gefehlt ('u') */
+  anw: Record<string, Anwesenheit>;
 }
+
+/**
+ * true = anwesend, false = entschuldigt gefehlt (so standen alle Fehltage vor Einführung von 'u' – sie bleiben entschuldigt),
+ * 'u' = unentschuldigt gefehlt: zählt für die Notentabelle wie ein Anwesenheitstag, also ohne Absenkung.
+ */
+export type Anwesenheit = boolean | 'u';
 
 /** Eintrag aus „HeLP Punkte“ */
 export interface Eintrag {
@@ -195,6 +201,9 @@ export interface Stand {
   /** Punkte, die bis zur nächsten Stufe fehlen */
   fehlen: number | null;
   anwesend: number;
+  /** Fehltage mit Entschuldigung – nur sie senken die Notentabelle */
+  entschuldigt: number;
+  unentschuldigt: number;
   erfasst: number;
   quote: number;
   tabelle: Notenstufe[];
@@ -207,7 +216,10 @@ export function stand(konto: Konto, eintraege: Eintrag[], teil: Teilnahme | null
   const summe = eig.filter(zaehlt).reduce((s, e) => s + (e.ep ?? 0), 0);
   const tage = teil ? Object.keys(teil.anw) : [];
   const anwesend = tage.filter((d) => teil?.anw[d] === true).length;
-  const quote = tage.length ? anwesend / tage.length : 1;
+  const entschuldigt = tage.filter((d) => teil?.anw[d] === false).length;
+  const unentschuldigt = tage.filter((d) => teil?.anw[d] === 'u').length;
+  // Nur entschuldigte Fehltage gleichen aus; unentschuldigte zählen wie da gewesen.
+  const quote = tage.length ? (tage.length - entschuldigt) / tage.length : 1;
   const tabelle = angepassteTabelle(konto.k.notentabelle, quote).slice().sort((a, b) => a.min - b.min);
   const mitNote = konto.k.skala !== 'punkte' && tabelle.length > 0;
   const note = mitNote ? noteFuer(summe, tabelle) : null;
@@ -218,6 +230,8 @@ export function stand(konto: Konto, eintraege: Eintrag[], teil: Teilnahme | null
     naechste,
     fehlen: naechste ? naechste.min - summe : null,
     anwesend,
+    entschuldigt,
+    unentschuldigt,
     erfasst: tage.length,
     quote,
     tabelle,
@@ -273,7 +287,7 @@ export function pruefeEinreichung(konto: Konto, eintraege: Eintrag[], teil: Teil
     if (e.datum > heute) fehler.push('Der Tag liegt in der Zukunft.');
     if (konto.k.anwesenheitPflicht) {
       if (teil) {
-        if (teil.anw[e.datum] === false) fehler.push('An diesem Tag bist du als abwesend eingetragen.');
+        if (teil.anw[e.datum] === false || teil.anw[e.datum] === 'u') fehler.push('An diesem Tag bist du als abwesend eingetragen.');
         else if (teil.anw[e.datum] !== true) hinweise.push('Für diesen Tag ist deine Anwesenheit noch nicht eingetragen. Deine Lehrkraft prüft das beim Bestätigen.');
       } else hinweise.push('Deine Anwesenheit kann die App noch nicht sehen. Deine Lehrkraft prüft sie beim Bestätigen.');
     }
@@ -298,7 +312,7 @@ export function pruefeEinreichung(konto: Konto, eintraege: Eintrag[], teil: Teil
 /** Tage, für die eingereicht werden kann: vergangene Termine, neueste zuerst (bei Anwesenheitspflicht ohne Fehltage). */
 export function einreichTage(konto: Konto, teil: Teilnahme | null, heute: string, anzahl = 10): string[] {
   const t = termine(konto, heute).reverse();
-  const ok = konto.k.anwesenheitPflicht && teil ? t.filter((d) => teil.anw[d] !== false) : t;
+  const ok = konto.k.anwesenheitPflicht && teil ? t.filter((d) => teil.anw[d] === true || teil.anw[d] === undefined) : t;
   return ok.slice(0, anzahl);
 }
 

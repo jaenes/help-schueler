@@ -66,6 +66,22 @@ test('Fehlzeiten senken die Tabelle anteilig, oberstes max bleibt', () => {
   assert.equal(stand(konto(), [], teil).quote, 0.8);
 });
 
+test('Anwesenheit: nur entschuldigte Fehltage senken die Tabelle', () => {
+  const anw = { '2026-11-02': true, '2026-11-05': 'u', '2026-11-09': true, '2026-11-12': false, '2026-11-16': 'u' } as const;
+  const s = stand(konto(), [], { id: 't', kontoId: '7', anw });
+  assert.equal(s.anwesend, 2);
+  assert.equal(s.entschuldigt, 1);
+  assert.equal(s.unentschuldigt, 2);
+  assert.equal(s.erfasst, 5);
+  assert.equal(s.quote, 0.8);
+  // nur unentschuldigt gefehlt: volle Tabelle
+  assert.equal(stand(konto(), [], { id: 't', kontoId: '7', anw: { '2026-11-02': 'u', '2026-11-05': true } }).quote, 1);
+  // an unentschuldigten Tagen kann man nichts einreichen
+  const teil: Teilnahme = { id: 't', kontoId: '7', anw: { '2026-11-09': 'u' } };
+  assert.match(pruefeEinreichung(konto(), [], teil, { challengeId: 'mitarbeit', datum: '2026-11-09', ep: null, notiz: '' }, '2026-11-13').fehler.join(), /abwesend/);
+  assert.ok(!einreichTage(konto(), teil, '2026-11-13').includes('2026-11-09'));
+});
+
 test('Einreichen: Wochenlimit, Höchstzahl, Anwesenheit, Zeitraum, Idee', () => {
   const teil: Teilnahme = { id: 't', kontoId: '7', anw: { '2026-11-09': true, '2026-11-12': false } };
   const heute = '2026-11-13';

@@ -1,4 +1,4 @@
-import { isoVon, leseKonfiguration, termine, type Eintrag, type Konto, type Teilnahme } from './punktekonto';
+import { isoVon, leseKonfiguration, termine, type Anwesenheit, type Eintrag, type Konto, type Teilnahme } from './punktekonto';
 import type { KontoDaten } from './punktekontoGraph';
 
 /** Testdaten für ?demo=1 – immer relativ zu heute, damit Countdown und Wochenlimit passen. */
@@ -49,10 +49,10 @@ export function demoPunktekonto(): KontoDaten[] {
     }),
   };
 
-  // Anwesenheit für alle vergangenen Termine außer dem heutigen, einmal gefehlt
+  // Anwesenheit für alle vergangenen Termine außer dem heutigen: einmal entschuldigt, einmal unentschuldigt gefehlt
   const vergangen = termine(konto, tag(-1));
-  const anw: Record<string, boolean> = {};
-  vergangen.forEach((d, i) => (anw[d] = i !== 4));
+  const anw: Record<string, Anwesenheit> = {};
+  vergangen.forEach((d, i) => (anw[d] = i === 4 ? false : i === 9 ? 'u' : true));
   const teil: Teilnahme = { id: 't1', kontoId: konto.id, anw };
 
   let n = 0;
