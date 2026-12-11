@@ -70,11 +70,19 @@ export interface LaReflexion {
   mitWem: string[];
   sozialWarum: string;
 }
+export type Zustimmung = 'ja' | 'teilweise' | 'nein';
+export const ZUSTIMMUNG: Record<Zustimmung, string> = { ja: 'trifft zu', teilweise: 'trifft teilweise zu', nein: 'trifft nicht zu' };
 export interface Abschluss {
   gelernt: string;
   gutFunktioniert: string;
   andersMachen: string;
   inhaltlich: string;
+  /** „In Konsolidierungsphasen habe ich mitgearbeitet und mir Feedback eingeholt.“ */
+  konsolidierung: Zustimmung | '';
+  konsolidierungWie: string;
+  /** „Mein Handlungsprodukt habe ich reflektiert und ggf. ergänzt oder verbessert.“ */
+  handlungsprodukt: Zustimmung | '';
+  handlungsproduktWie: string;
   /** Notenpunkte 0–15 oder Note 1–6, je nach Skala */
   selbstnote: number | null;
 }
@@ -271,7 +279,10 @@ const kurz = (s: string) => woerter(s) < MIN_WOERTER;
 
 export const leeresZiel = (): Ziel => ({ plan: [], zusatz: [], methoden: [], methodenWarum: '', sozialformen: [], sozialWarum: '' });
 export const leereReflexion = (): LaReflexion => ({ antwort: '', methode: '', methodeSonstiges: '', methodeWarum: '', sozialform: '', mitWem: [], sozialWarum: '' });
-export const leererAbschluss = (): Abschluss => ({ gelernt: '', gutFunktioniert: '', andersMachen: '', inhaltlich: '', selbstnote: null });
+export const leererAbschluss = (): Abschluss => ({
+  gelernt: '', gutFunktioniert: '', andersMachen: '', inhaltlich: '',
+  konsolidierung: '', konsolidierungWie: '', handlungsprodukt: '', handlungsproduktWie: '', selbstnote: null,
+});
 
 export function pruefeZiel(z: Ziel, k: PnKonfiguration): string[] {
   const f: string[] = [];
@@ -311,6 +322,10 @@ export function pruefeAbschluss(a: Abschluss, skala: Skala): string[] {
   if (kurz(a.gutFunktioniert)) f.push('Schreib, was in deinem Lernprozess gut funktioniert hat – und warum.');
   if (kurz(a.andersMachen)) f.push('Formuliere eine konkrete Konsequenz für den nächsten HeLP-Plan.');
   if (kurz(a.inhaltlich)) f.push('Schreib, was du inhaltlich gelernt hast und was dich überrascht hat.');
+  if (!a.konsolidierung) f.push('Schätze ein, wie du in den Konsolidierungsphasen mitgearbeitet hast.');
+  else if (kurz(a.konsolidierungWie)) f.push('Beschreibe kurz ein Beispiel aus einer Konsolidierung – oder warum es nicht geklappt hat.');
+  if (!a.handlungsprodukt) f.push('Schätze ein, ob du dein Handlungsprodukt reflektiert und verbessert hast.');
+  else if (kurz(a.handlungsproduktWie)) f.push('Beschreibe kurz, was du an deinem Handlungsprodukt ergänzt oder verbessert hast – oder warum nicht.');
   const ok = a.selbstnote != null && (skala === 'note' ? a.selbstnote >= 1 && a.selbstnote <= 6 : a.selbstnote >= 0 && a.selbstnote <= 15);
   if (!ok) f.push('Gib dir eine Note für deinen Arbeitsprozess.');
   return f;
@@ -320,6 +335,7 @@ export function pruefeAbschluss(a: Abschluss, skala: Skala): string[] {
 
 const tl = (v: unknown) => liste(v).map(text);
 const kw = (v: unknown) => liste(v).map((x) => x as Record<string, unknown>).filter(Boolean).map((x) => ({ code: text(x.code), wie: text(x.wie) }));
+const zs = (v: unknown): Zustimmung | '' => (v === 'ja' || v === 'teilweise' || v === 'nein' ? v : '');
 const sf = (v: unknown): Sozialform | '' => (v === 'EA' || v === 'PA' || v === 'GA' ? v : '');
 export const alsZiel = (i: Record<string, unknown>): Ziel => ({
   plan: kw(i.plan), zusatz: kw(i.zusatz), methoden: tl(i.methoden), methodenWarum: text(i.methodenWarum),
@@ -331,6 +347,7 @@ export const alsReflexion = (i: Record<string, unknown>): LaReflexion => ({
 });
 export const alsAbschluss = (i: Record<string, unknown>): Abschluss => ({
   gelernt: text(i.gelernt), gutFunktioniert: text(i.gutFunktioniert), andersMachen: text(i.andersMachen), inhaltlich: text(i.inhaltlich),
+  konsolidierung: zs(i.konsolidierung), konsolidierungWie: text(i.konsolidierungWie), handlungsprodukt: zs(i.handlungsprodukt), handlungsproduktWie: text(i.handlungsproduktWie),
   selbstnote: i.selbstnote == null || i.selbstnote === '' || !Number.isFinite(Number(i.selbstnote)) ? null : Number(i.selbstnote),
 });
 

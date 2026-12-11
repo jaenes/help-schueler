@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Geraet } from '../../lib/layout';
 import {
-  aktuell, alleKompetenzen, alsAbschluss, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
+  aktuell, alleKompetenzen, alsAbschluss, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
   METHODE_PLAN, METHODE_SONSTIGES, METHODEN_GRUPPEN, offeneRueckgabe, pruefeAbschluss, pruefeReflexion, pruefeZiel, selbstnoteText, SOZIALFORMEN,
   type Abschluss, type Art, type Eintrag, type Inhalt, type LaReflexion, type Methode, type Prozessnote, type Sozialform, type Ziel,
 } from '../../lib/prozessnote';
@@ -315,7 +315,17 @@ function AbschlussForm({ pn, a, setze, lesen, ziel }: { pn: Prozessnote; a: Absc
         <Textfeld lesen={lesen} wert={a.inhaltlich} onAendern={(w) => setze({ inhaltlich: w })} zeilen={3} />
       </View>
       <View style={styles.abschnitt}>
-        <Frage nummer={5} titel="Welche Note würdest du dir für deinen Arbeitsprozess geben?" hilfe={skala === 'note' ? 'Note 1 bis 6' : 'Notenpunkte 0 bis 15'} />
+        <Frage nummer={5} titel="In Konsolidierungsphasen habe ich mitgearbeitet und mir Feedback eingeholt." hilfe="Wie sehr trifft das zu? Beschreibe ein Beispiel: Was hast du vorgestellt oder gefragt, welches Feedback hast du bekommen? Oder: Warum hat es nicht geklappt?" />
+        <Chips lesen={lesen} optionen={(Object.keys(ZUSTIMMUNG) as Zustimmung[]).map((z) => ({ key: z, text: ZUSTIMMUNG[z] }))} gewaehlt={a.konsolidierung ? [a.konsolidierung] : []} onWahl={(z) => setze({ konsolidierung: a.konsolidierung === z ? '' : (z as Zustimmung) })} />
+        <Textfeld lesen={lesen} wert={a.konsolidierungWie} onAendern={(w) => setze({ konsolidierungWie: w })} zeilen={3} />
+      </View>
+      <View style={styles.abschnitt}>
+        <Frage nummer={6} titel="Mein Handlungsprodukt habe ich reflektiert und ggf. ergänzt oder verbessert." hilfe="Wie sehr trifft das zu? Was hast du nach Feedback oder Konsolidierung an deinem Handlungsprodukt ergänzt oder verbessert – oder warum nicht?" />
+        <Chips lesen={lesen} optionen={(Object.keys(ZUSTIMMUNG) as Zustimmung[]).map((z) => ({ key: z, text: ZUSTIMMUNG[z] }))} gewaehlt={a.handlungsprodukt ? [a.handlungsprodukt] : []} onWahl={(z) => setze({ handlungsprodukt: a.handlungsprodukt === z ? '' : (z as Zustimmung) })} />
+        <Textfeld lesen={lesen} wert={a.handlungsproduktWie} onAendern={(w) => setze({ handlungsproduktWie: w })} zeilen={3} />
+      </View>
+      <View style={styles.abschnitt}>
+        <Frage nummer={7} titel="Welche Note würdest du dir für deinen Arbeitsprozess geben?" hilfe={skala === 'note' ? 'Note 1 bis 6' : 'Notenpunkte 0 bis 15'} />
         {lesen ? (
           <View style={styles.lesenNote}><Text style={styles.lesenNoteText}>{selbstnoteText(a.selbstnote, skala)}</Text></View>
         ) : (
