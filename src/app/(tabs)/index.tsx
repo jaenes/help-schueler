@@ -82,10 +82,11 @@ export default function Dashboard() {
 
   const kacheln = (
     <View style={styles.kacheln}>
-      {KOMPETENZEN.map((k) => (
+      {KOMPETENZEN.map((k, i) => (
         <KompetenzKachel
           key={k}
           k={k}
+          index={i}
           wert={letzter ? wertVon(letzter, k) : null}
           delta={letzter && vorher ? trend(wertVon(letzter, k), wertVon(vorher, k)) : null}
         />

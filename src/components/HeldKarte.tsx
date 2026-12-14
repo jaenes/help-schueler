@@ -21,9 +21,13 @@ export function HeldKarte({ helpLevel, delta, typ, anzahl, datum }: {
         accessibilityLabel={`HeLP-Wert ${formatWert(helpLevel)} von 5. Erklärung öffnen`}
         onPress={() => router.push('/kompetenz/HeLP')}
       >
-        <Ring wert={helpLevel} groesse={132} dicke={13} farbe={farben.weiss} spur="rgba(255,255,255,0.28)">
-          <Text style={styles.zahl}>{formatWert(helpLevel)}</Text>
-          <Text style={styles.einheit}>HeLP-Level</Text>
+        <Ring wert={helpLevel} groesse={132} dicke={13} farbe={farben.weiss} spur="rgba(255,255,255,0.28)" animation={0} dauer={1600}>
+          {(e) => (
+            <>
+              <Text style={styles.zahl}>{formatWert(helpLevel == null ? helpLevel : helpLevel * e)}</Text>
+              <Text style={styles.einheit}>HeLP-Level</Text>
+            </>
+          )}
         </Ring>
       </Pressable>
       <View style={{ flex: 1, gap: 6, minWidth: 160 }}>
