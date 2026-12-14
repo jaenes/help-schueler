@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Line, Polyline, Text as SvgText } from 'react-native-svg';
 import { wertVon } from '../lib/lerntyp';
+import { auslaufen, federn, useStartAnimation } from '../lib/startAnimation';
 import { farben, svgSchrift } from '../lib/theme';
 import type { CheckIn, Kompetenz } from '../lib/types';
 
@@ -9,6 +10,13 @@ const SERIEN: Kompetenz[] = ['Fach', 'Methoden', 'Personal', 'Sozial'];
 
 export function VerlaufDiagramm({ checkIns, breite }: { checkIns: CheckIn[]; breite: number }) {
   const [aus, setAus] = useState<Set<Kompetenz>>(new Set());
+  // Startanimation: die Linien zeichnen sich nacheinander von links nach rechts ein
+  const fortschritt: Record<Kompetenz, number> = {
+    Fach: useStartAnimation(500, 1400),
+    Methoden: useStartAnimation(650, 1400),
+    Personal: useStartAnimation(800, 1400),
+    Sozial: useStartAnimation(950, 1400),
+  };
   const hoehe = 200;
   const links = 28, rechts = 12, oben = 10, unten = 26;
   const w = breite - links - rechts;
@@ -34,10 +42,23 @@ export function VerlaufDiagramm({ checkIns, breite }: { checkIns: CheckIn[]; bre
           const pts = checkIns
             .map((c, i) => ({ i, v: wertVon(c, s) }))
             .filter((p): p is { i: number; v: number } => p.v !== null);
+          // bis wohin (als CheckIn-Index) die Linie schon gezeichnet ist
+          const bis = auslaufen(fortschritt[s]) * Math.max(checkIns.length - 1, 0);
+          const linie: { x: number; y: number }[] = [];
+          pts.forEach((p, k) => {
+            if (p.i <= bis) { linie.push({ x: x(p.i), y: y(p.v) }); return; }
+            const vor = pts[k - 1];
+            if (vor && vor.i < bis) {
+              const f = (bis - vor.i) / (p.i - vor.i);
+              linie.push({ x: x(vor.i + f * (p.i - vor.i)), y: y(vor.v + f * (p.v - vor.v)) });
+            }
+          });
+          // Punkte springen heraus, sobald die Linie sie erreicht
+          const groesse = (i: number) => 3.5 * federn(Math.max(0, Math.min(1, (bis - i) * 2.5 + (fortschritt[s] >= 1 ? 1 : 0))));
           return (
             <G key={s}>
-              <Polyline points={pts.map((p) => `${x(p.i)},${y(p.v)}`).join(' ')} fill="none" stroke={farben.serie[s]} strokeWidth={2} />
-              {pts.map((p) => <Circle key={p.i} cx={x(p.i)} cy={y(p.v)} r={3.5} fill={farben.weiss} stroke={farben.serie[s]} strokeWidth={2} />)}
+              {linie.length > 1 ? <Polyline points={linie.map((p) => `${p.x},${p.y}`).join(' ')} fill="none" stroke={farben.serie[s]} strokeWidth={2} /> : null}
+              {pts.filter((p) => p.i <= bis).map((p) => <Circle key={p.i} cx={x(p.i)} cy={y(p.v)} r={groesse(p.i)} fill={farben.weiss} stroke={farben.serie[s]} strokeWidth={2} />)}
             </G>
           );
         })}
