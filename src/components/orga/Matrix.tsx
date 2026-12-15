@@ -28,7 +28,7 @@ export function Matrix({ aufgaben, heute, geraet, onOeffnen, onPriorisieren }: {
           <Text style={styles.ohneTitel}>Noch nicht eingeordnet ({ohne.length})</Text>
           <Text style={styles.ohneText}>
             Tippe auf eine Aufgabe und entscheide: Ist sie wichtig für dein Lernziel? Ist sie dringend, weil die Frist naht?
-            {zweiSpaltig ? ' Am PC kannst du Karten auch direkt in ein Feld ziehen.' : ''}
+            {zweiSpaltig ? ' Du kannst Karten auch direkt in ein Feld ziehen – am Tablet: Karte kurz gedrückt halten, dann ziehen.' : ''}
           </Text>
           <View style={[styles.raster, zweiSpaltig && { flexDirection: 'row', flexWrap: 'wrap' }]}>
             {ohne.map((a) => (
