@@ -108,9 +108,30 @@ export function Hinweis({ text, icon = 'information-outline', farbe = '#B45309',
   );
 }
 
+/** Ablagefelder (Kanban-Spalten, Matrix-Felder) für das Ziehen per Finger. */
+interface Ablagefeld {
+  el: HTMLElement;
+  ablegen: (id: string) => void;
+  setUeber?: (an: boolean) => void;
+}
+const ablagefelder = new Set<Ablagefeld>();
+
+const HALTEN_MS = 300; // so lange gedrückt halten, bis die Karte am Finger hängt
+const WACKELN_PX = 10; // mehr Bewegung vorher = Scrollen, kein Ziehen
+const RAND_PX = 70; // nahe am Bildschirmrand scrollt die Seite mit
+
+function scrollBehaelter(el: HTMLElement): HTMLElement {
+  for (let p = el.parentElement; p; p = p.parentElement) {
+    const o = getComputedStyle(p).overflowY;
+    if ((o === 'auto' || o === 'scroll') && p.scrollHeight > p.clientHeight) return p;
+  }
+  return (document.scrollingElement as HTMLElement) ?? document.documentElement;
+}
+
 /**
- * Ziehen & Ablegen im Browser (Teams, PC). Auf Touch-Geräten und in der nativen App
- * bleibt es bei den Pfeil-Knöpfen und dem Bearbeiten-Dialog.
+ * Ziehen & Ablegen im Browser. Mit der Maus über HTML5-Drag & Drop (Teams, PC),
+ * mit dem Finger (iPad, Tablet, Handy-Browser): kurz gedrückt halten, dann ziehen.
+ * In der nativen App bleibt es bei den Pfeil-Knöpfen und dem Bearbeiten-Dialog.
  */
 export function useZiehbar(id: string, aktiv = true) {
   const ref = useRef<ComponentRef<typeof View>>(null);
@@ -118,6 +139,8 @@ export function useZiehbar(id: string, aktiv = true) {
     if (Platform.OS !== 'web' || !aktiv) return;
     const el = ref.current as unknown as HTMLElement | null;
     if (!el || !el.addEventListener) return;
+
+    // --- Maus: HTML5-Drag & Drop ---
     el.draggable = true;
     const start = (e: DragEvent) => {
       e.dataTransfer?.setData('text/plain', id);
@@ -127,12 +150,148 @@ export function useZiehbar(id: string, aktiv = true) {
     const ende = () => {
       el.style.opacity = '1';
     };
+    // Bei Berührung kein natives Ziehen, sonst kämen sich beide Wege in die Quere
+    const zeiger = (e: PointerEvent) => {
+      el.draggable = e.pointerType === 'mouse';
+    };
+
+    // --- Finger: gedrückt halten, dann ziehen ---
+    el.style.setProperty('-webkit-touch-callout', 'none');
+    el.style.setProperty('-webkit-user-select', 'none');
+    el.style.setProperty('user-select', 'none');
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let startX = 0;
+    let startY = 0;
+    let x = 0;
+    let y = 0;
+    let dx = 0;
+    let dy = 0;
+    let geist: HTMLElement | null = null;
+    let feld: Ablagefeld | null = null;
+    let behaelter: HTMLElement | null = null;
+    let frame = 0;
+    let klickSperreBis = 0;
+
+    const feldUnter = () => {
+      const unter = document.elementFromPoint(x, y);
+      let neu: Ablagefeld | null = null;
+      if (unter) for (const f of ablagefelder) if (f.el.contains(unter)) neu = f;
+      if (neu !== feld) {
+        feld?.setUeber?.(false);
+        neu?.setUeber?.(true);
+        feld = neu;
+      }
+    };
+    const randScrollen = () => {
+      if (!geist || !behaelter) return;
+      const hoehe = window.innerHeight;
+      const schritt = y < RAND_PX ? -(RAND_PX - y) / 4 : y > hoehe - RAND_PX ? (y - (hoehe - RAND_PX)) / 4 : 0;
+      if (schritt) {
+        behaelter.scrollTop += schritt;
+        feldUnter();
+      }
+      frame = requestAnimationFrame(randScrollen);
+    };
+    const losziehen = () => {
+      timer = undefined;
+      const r = el.getBoundingClientRect();
+      dx = x - r.left;
+      dy = y - r.top;
+      geist = el.cloneNode(true) as HTMLElement;
+      Object.assign(geist.style, {
+        position: 'fixed',
+        left: `${r.left}px`,
+        top: `${r.top}px`,
+        width: `${r.width}px`,
+        margin: '0',
+        zIndex: '9999',
+        pointerEvents: 'none',
+        opacity: '0.95',
+        boxShadow: '0 12px 28px rgba(0,0,0,0.25)',
+        transform: 'scale(1.03) rotate(1.5deg)',
+        transition: 'none',
+      });
+      document.body.appendChild(geist);
+      el.style.opacity = '0.35';
+      window.getSelection?.()?.removeAllRanges();
+      behaelter = scrollBehaelter(el);
+      feldUnter();
+      frame = requestAnimationFrame(randScrollen);
+    };
+    const aufraeumen = () => {
+      if (timer) clearTimeout(timer);
+      timer = undefined;
+      cancelAnimationFrame(frame);
+      geist?.remove();
+      geist = null;
+      feld?.setUeber?.(false);
+      el.style.opacity = '1';
+    };
+    const fingerAuf = (e: TouchEvent) => {
+      if (e.touches.length !== 1) return aufraeumen();
+      el.draggable = false;
+      startX = x = e.touches[0].clientX;
+      startY = y = e.touches[0].clientY;
+      feld = null;
+      timer = setTimeout(losziehen, HALTEN_MS);
+    };
+    const fingerBewegt = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t) return;
+      x = t.clientX;
+      y = t.clientY;
+      if (!geist) {
+        // Vorher schon deutlich bewegt: der Finger will scrollen, nicht ziehen
+        if (timer && Math.hypot(x - startX, y - startY) > WACKELN_PX) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+        return;
+      }
+      e.preventDefault(); // Seite nicht mitscrollen
+      geist.style.left = `${x - dx}px`;
+      geist.style.top = `${y - dy}px`;
+      feldUnter();
+    };
+    const fingerAb = (e: TouchEvent) => {
+      if (!geist) return aufraeumen();
+      e.preventDefault(); // kein Klick hinterher, der den Dialog öffnen würde
+      klickSperreBis = Date.now() + 600;
+      const ziel = feld;
+      aufraeumen();
+      ziel?.ablegen(id);
+    };
+    const klick = (e: MouseEvent) => {
+      if (Date.now() < klickSperreBis) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const kontextmenue = (e: Event) => {
+      if (timer || geist) e.preventDefault();
+    };
+
     el.addEventListener('dragstart', start);
     el.addEventListener('dragend', ende);
+    el.addEventListener('pointerdown', zeiger);
+    el.addEventListener('touchstart', fingerAuf, { passive: true });
+    el.addEventListener('touchmove', fingerBewegt, { passive: false });
+    el.addEventListener('touchend', fingerAb, { passive: false });
+    el.addEventListener('touchcancel', aufraeumen);
+    el.addEventListener('click', klick, true);
+    el.addEventListener('contextmenu', kontextmenue);
     return () => {
+      aufraeumen();
       el.draggable = false;
       el.removeEventListener('dragstart', start);
       el.removeEventListener('dragend', ende);
+      el.removeEventListener('pointerdown', zeiger);
+      el.removeEventListener('touchstart', fingerAuf);
+      el.removeEventListener('touchmove', fingerBewegt);
+      el.removeEventListener('touchend', fingerAb);
+      el.removeEventListener('touchcancel', aufraeumen);
+      el.removeEventListener('click', klick, true);
+      el.removeEventListener('contextmenu', kontextmenue);
     };
   }, [id, aktiv]);
   return ref;
@@ -146,6 +305,8 @@ export function useAblage(onAblegen: (id: string) => void, setUeber?: (an: boole
     if (Platform.OS !== 'web') return;
     const el = ref.current as unknown as HTMLElement | null;
     if (!el || !el.addEventListener) return;
+    const fuerFinger: Ablagefeld = { el, ablegen: (id) => cb.current(id), setUeber };
+    ablagefelder.add(fuerFinger);
     let tiefe = 0;
     const ueber = (e: DragEvent) => {
       e.preventDefault();
@@ -171,6 +332,7 @@ export function useAblage(onAblegen: (id: string) => void, setUeber?: (an: boole
     el.addEventListener('dragleave', raus);
     el.addEventListener('drop', ab);
     return () => {
+      ablagefelder.delete(fuerFinger);
       el.removeEventListener('dragover', ueber);
       el.removeEventListener('dragenter', rein);
       el.removeEventListener('dragleave', raus);

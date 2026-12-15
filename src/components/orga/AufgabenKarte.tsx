@@ -6,7 +6,7 @@ import { ABGABE_TEXT, Pille, quadrantFarbe, QuadrantPille, useZiehbar } from './
 
 /**
  * Eine Aufgabe als Karte. Linker Farbbalken = Eisenhower-Quadrant.
- * Pfeile verschieben in die Nachbarspalte (Handy/Touch), im Browser geht auch Ziehen.
+ * Pfeile verschieben in die Nachbarspalte; im Browser geht auch Ziehen (Maus, oder Finger: gedrückt halten).
  */
 export function AufgabenKarte({ a, heute, onOeffnen, onVerschieben, pfeile = true }: {
   a: Aufgabe;
