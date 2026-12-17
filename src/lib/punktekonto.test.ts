@@ -82,6 +82,28 @@ test('Anwesenheit: nur entschuldigte Fehltage senken die Tabelle', () => {
   assert.ok(!einreichTage(konto(), teil, '2026-11-13').includes('2026-11-09'));
 });
 
+test('Mindestanwesenheit: Tabelle sinkt höchstens bis 50 %, darunter keine Note', () => {
+  const tage = (da: number, ents: number) => Object.fromEntries([...Array(da + ents)].map((_, i) => [`2026-11-${String(i + 1).padStart(2, '0')}`, i < da]));
+  // 1 von 20 da, Rest entschuldigt: nicht bewertbar, auch mit Punkten
+  const wenig = stand(konto(), [], { id: 't', kontoId: '7', anw: tage(1, 19) });
+  assert.equal(wenig.bewertbar, false);
+  assert.equal(wenig.note, null);
+  assert.equal(wenig.tabQuote, 0.5);
+  // alles entschuldigt: keine Note (früher die oberste Stufe)
+  assert.equal(stand(konto(), [], { id: 't', kontoId: '7', anw: tage(0, 4) }).note, null);
+  // genau 50 %: bewertbar, Tabelle auf 50 %
+  const haelfte = stand(konto(), [], { id: 't', kontoId: '7', anw: tage(10, 10) });
+  assert.equal(haelfte.bewertbar, true);
+  assert.equal(haelfte.tabQuote, 0.5);
+  // ausgeschaltet: wie bisher anteilig, aber nie Note ohne einen einzigen Anwesenheitstag
+  const aus = konto({ mindestAnwesenheit: 0 });
+  assert.equal(stand(aus, [], { id: 't', kontoId: '7', anw: tage(1, 19) }).bewertbar, true);
+  assert.equal(stand(aus, [], { id: 't', kontoId: '7', anw: tage(1, 19) }).tabQuote, 0.05);
+  // unentschuldigte Fehltage machen nicht „nicht bewertbar“, sie zählen wie bisher gegen die Punkte
+  assert.equal(stand(konto(), [], { id: 't', kontoId: '7', anw: { '2026-11-02': true, '2026-11-05': 'u', '2026-11-09': 'u', '2026-11-12': 'u' } }).bewertbar, true);
+  assert.equal(leseKonfiguration({}).mindestAnwesenheit, 50);
+});
+
 test('Einreichen: Wochenlimit, Höchstzahl, Anwesenheit, Zeitraum, Idee', () => {
   const teil: Teilnahme = { id: 't', kontoId: '7', anw: { '2026-11-09': true, '2026-11-12': false } };
   const heute = '2026-11-13';

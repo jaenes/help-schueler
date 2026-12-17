@@ -200,6 +200,7 @@ HeLP Desk schreibt sie beim Starten des Kontos aus dem Plan. Die Schüler-App li
   "skala": "mss",
   "wochenlimit": 2,
   "anwesenheitPflicht": true,
+  "mindestAnwesenheit": 50,
   "ideeMaxEp": 10,
   "rhythmus": [ { "wochentag": 1, "beginn": "08:00", "ende": "09:30" } ],
   "ausfall": [ { "datum": "2026-12-23", "grund": "Weihnachtsferien" } ],
@@ -216,6 +217,7 @@ HeLP Desk schreibt sie beim Starten des Kontos aus dem Plan. Die Schüler-App li
 | `skala` | `mss` (0–15 Notenpunkte), `note` (1–6) oder `punkte` (nur Punktzahl, keine Note) |
 | `wochenlimit` | höchstens so viele Einreichungen je Kalenderwoche (ohne abgelehnte); `null` = kein Limit |
 | `anwesenheitPflicht` | `true`: einreichen nur für Tage, an denen die Person laut Teilnahme-Eintrag anwesend war |
+| `mindestAnwesenheit` | Prozent der erfassten Termine (entschuldigte Fehltage abgezogen), ab denen es eine Note gibt; Standard 50, 0 = aus |
 | `rhythmus` | Unterrichtstermine; `wochentag` 1 = Montag … 7 = Sonntag; für den Countdown „noch n Termine“ |
 | `ausfall` | Ferien und freie Tage im Zeitraum, schon von HeLP Desk ausgerechnet; die App braucht keinen eigenen Ferienkalender |
 | `challenges[].kategorie` | `starter`, `wildcard` oder `idee` |
@@ -240,6 +242,7 @@ Nur Tage, an denen die Lehrkraft Anwesenheit erfasst hat. `true` = anwesend, `fa
 2. **Was zählt:** Ein Eintrag zählt nur, wenn `Status` = `bestaetigt` **und** „Geändert von“ (`lastModifiedBy`) nicht die einreichende Person ist. Schüler:innen könnten einen Eintrag theoretisch gleich mit `bestaetigt` anlegen. Weil sie ihn danach nicht mehr ändern können, ist er dann von ihnen selbst zuletzt geändert und zählt nicht.
 3. **Kontostand** = Summe `EP` der zählenden Einträge des Kontos.
 4. **Quote für die Notentabelle** = (erfasste Tage − entschuldigte Fehltage) / erfasste Tage. Nur entschuldigte Fehltage senken sie; unentschuldigte zählen wie Anwesenheit, gleichen also nichts aus. An Fehltagen (beiden Arten) kann man bei `anwesenheitPflicht` nichts einreichen. Unter 100 % wird die Notentabelle anteilig abgesenkt: `min` und `max` jeder Zeile werden mit der Quote multipliziert und gerundet, nur das `max` der obersten Zeile bleibt.
+   **Mindestanwesenheit** (`mindestAnwesenheit` in Prozent, Standard und bei älteren Konten ohne Angabe 50, 0 = aus): Die Tabelle sinkt höchstens bis zu diesem Anteil. Liegt die Quote darunter (oder bei 0), gibt es keine Note („nicht bewertbar“). So bringt es nichts, einmal viele Punkte zu sammeln und danach dauerhaft entschuldigt zu fehlen.
 5. **Limits** (`max`, `wochenlimit`, Anwesenheit) prüft die Schüler-App beim Einreichen. SharePoint selbst kann sie nicht erzwingen; HeLP Desk weist beim Bestätigen auf Verstöße hin.
 
 ---
