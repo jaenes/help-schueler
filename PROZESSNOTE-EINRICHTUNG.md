@@ -70,9 +70,9 @@ Warum das ohne Flow reicht:
 
 **Versionsverwaltung** eingeschaltet lassen.
 
-**Rechte:** Eindeutige Berechtigungen → alles außer *Besitzer* entfernen → `HeLP Lehrkräfte` → **Bearbeiten**, Schülergruppe → **Einreichen**.
+**Rechte:** Eindeutige Berechtigungen → alles außer *Besitzer* entfernen → `HeLP Lehrkräfte` → **Entwerfen**, Schülergruppe → **Einreichen**.
 
-> Lehrkräfte lesen diese Liste trotz „Nur eigene Elemente lesen“ vollständig, weil „Bearbeiten“ das Recht *Listen verwalten* enthält. HeLP Desk fragt dafür `Sites.Manage.All` an – wie beim Punktekonto, also keine neue Zustimmung, wenn das dort schon erteilt ist.
+> Lehrkräfte lesen diese Liste trotz „Nur eigene Elemente lesen“ vollständig, weil „Entwerfen“ das Recht *Listenverhalten außer Kraft setzen* enthält. „Bearbeiten“ reicht **nicht** (darin fehlt dieses Recht, *Listen verwalten* hebt die Sperre nicht auf). HeLP Desk fragt dafür `Sites.Manage.All` an – wie beim Punktekonto, also keine neue Zustimmung, wenn das dort schon erteilt ist.
 
 ---
 

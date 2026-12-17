@@ -24,7 +24,7 @@ Was ohne die offenen Schritte passiert:
 | **HeLP Punktekonto-Teilnahme** | ein Eintrag je Schüler:in und Konto: wer dabei ist, Anwesenheit | bearbeiten | nur den eigenen Eintrag lesen | Flow 3 setzt Rechte pro Eintrag (wie „HeLP Schülerstatus“) |
 | **HeLP Punkte** | die Einreichungen | alle sehen und bearbeiten | eigene anlegen und lesen, **nicht ändern, nicht löschen** | Berechtigungsstufe „Einreichen“ + „Nur eigene Elemente lesen“, kein Flow |
 
-Warum die Einreichungen keinen Flow brauchen: Schüler:innen dürfen dort nur **hinzufügen und anzeigen**. Was sie einmal eingereicht haben, können sie nicht mehr ändern, also auch nicht selbst auf „bestätigt“ setzen. Die Listeneinstellung „Nur eigene Elemente lesen“ sorgt dafür, dass sie die Einreichungen der anderen nicht sehen. Lehrkräfte mit „Bearbeiten“ sehen trotzdem alle Einträge, weil diese Stufe das Recht „Listen verwalten“ enthält.
+Warum die Einreichungen keinen Flow brauchen: Schüler:innen dürfen dort nur **hinzufügen und anzeigen**. Was sie einmal eingereicht haben, können sie nicht mehr ändern, also auch nicht selbst auf „bestätigt“ setzen. Die Listeneinstellung „Nur eigene Elemente lesen“ sorgt dafür, dass sie die Einreichungen der anderen nicht sehen. Lehrkräfte sehen trotzdem alle Einträge, weil sie auf dieser Liste die Stufe **„Entwerfen“** haben: Nur sie (und Vollzugriff) enthält das Recht „Listenverhalten außer Kraft setzen“, das die Sperre aufhebt. „Bearbeiten“ reicht **nicht** – „Listen verwalten“ hebt die Sperre nicht auf, Lehrkräfte sähen dann nur eigene Einträge, also keine.
 
 > **Reihenfolge einhalten.** Schüler:innen bekommen erst in Schritt 4 Zugriff, nachdem die Listen fertig und geschützt sind.
 
@@ -126,7 +126,7 @@ Die Auswahlwerte bewusst ohne Umlaut schreiben (`bestaetigt`), weil Programme si
 
 Außerdem unter *Versionsverwaltungseinstellungen* die **Versionsverwaltung** eingeschaltet lassen. So ist nachvollziehbar, wer wann bestätigt oder abgelehnt hat.
 
-**Rechte:** Eindeutige Berechtigungen → alles außer *Besitzer* entfernen → `HeLP Lehrkräfte` → **Bearbeiten**, Schülergruppe → **Einreichen** (Stufe aus Schritt 1).
+**Rechte:** Eindeutige Berechtigungen → alles außer *Besitzer* entfernen → `HeLP Lehrkräfte` → **Entwerfen** (nicht „Bearbeiten“, siehe oben), Schülergruppe → **Einreichen** (Stufe aus Schritt 1).
 
 ---
 
