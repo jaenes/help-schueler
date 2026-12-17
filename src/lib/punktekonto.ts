@@ -31,6 +31,8 @@ export interface Konfiguration {
   skala: Skala;
   wochenlimit: number | null;
   anwesenheitPflicht: boolean;
+  /** Mindestanwesenheit in Prozent (0 = aus); ältere Konten ohne Angabe: 50 */
+  mindestAnwesenheit: number;
   ideeMaxEp: number;
   rhythmus: { wochentag: number; beginn: string; ende: string }[];
   ausfall: { datum: string; grund: string }[];
@@ -132,6 +134,7 @@ export function leseKonfiguration(roh: unknown): Konfiguration {
     skala,
     wochenlimit: zahl(r.wochenlimit, null),
     anwesenheitPflicht: r.anwesenheitPflicht !== false,
+    mindestAnwesenheit: Math.min(100, zahl(r.mindestAnwesenheit, 50) ?? 50),
     ideeMaxEp: zahl(r.ideeMaxEp, 10) ?? 10,
     rhythmus: liste(r.rhythmus)
       .filter((x) => Number(x.wochentag) >= 1 && Number(x.wochentag) <= 7)
@@ -205,7 +208,14 @@ export interface Stand {
   entschuldigt: number;
   unentschuldigt: number;
   erfasst: number;
+  /** (erfasste Tage − entschuldigte Fehltage) / erfasste Tage */
   quote: number;
+  /** Faktor, mit dem die Notentabelle gesenkt wird: quote, aber nicht unter der Mindestanwesenheit */
+  tabQuote: number;
+  /** Mindestanwesenheit als Anteil 0–1 */
+  mindest: number;
+  /** false: entschuldigt so oft gefehlt, dass die Mindestanwesenheit unterschritten ist – keine Note */
+  bewertbar: boolean;
   tabelle: Notenstufe[];
   offen: number;
   abgelehnt: number;
@@ -220,8 +230,12 @@ export function stand(konto: Konto, eintraege: Eintrag[], teil: Teilnahme | null
   const unentschuldigt = tage.filter((d) => teil?.anw[d] === 'u').length;
   // Nur entschuldigte Fehltage gleichen aus; unentschuldigte zählen wie da gewesen.
   const quote = tage.length ? (tage.length - entschuldigt) / tage.length : 1;
-  const tabelle = angepassteTabelle(konto.k.notentabelle, quote).slice().sort((a, b) => a.min - b.min);
-  const mitNote = konto.k.skala !== 'punkte' && tabelle.length > 0;
+  // Mindestanwesenheit: Die Tabelle sinkt höchstens bis dahin; darunter gibt es keine Note
+  const mindest = Math.min(100, Math.max(0, konto.k.mindestAnwesenheit ?? 50)) / 100;
+  const bewertbar = quote > 0 && quote >= mindest;
+  const tabQuote = Math.min(1, Math.max(quote, mindest));
+  const tabelle = angepassteTabelle(konto.k.notentabelle, tabQuote).slice().sort((a, b) => a.min - b.min);
+  const mitNote = konto.k.skala !== 'punkte' && tabelle.length > 0 && bewertbar;
   const note = mitNote ? noteFuer(summe, tabelle) : null;
   const naechste = mitNote ? tabelle.find((g) => g.min > summe) ?? null : null;
   return {
@@ -234,6 +248,9 @@ export function stand(konto: Konto, eintraege: Eintrag[], teil: Teilnahme | null
     unentschuldigt,
     erfasst: tage.length,
     quote,
+    tabQuote,
+    mindest,
+    bewertbar,
     tabelle,
     offen: eig.filter((e) => e.status === 'eingereicht').length,
     abgelehnt: eig.filter((e) => e.status === 'abgelehnt').length,

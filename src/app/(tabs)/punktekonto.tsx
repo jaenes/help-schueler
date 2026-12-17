@@ -158,7 +158,7 @@ function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden, onZuklappe
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
               <View style={styles.heldNote}><Text style={[styles.heldNoteText, { color: noteFarbe(s.note, k.skala) }]}>{noteText(s.note, k.skala)}</Text></View>
               <Text style={styles.heldText}>
-                {s.naechste && s.fehlen != null ? `Noch ${s.fehlen} Punkt${s.fehlen === 1 ? '' : 'e'} bis ${noteText(s.naechste.note, k.skala)}` : 'Höchste Stufe erreicht!'}
+                {!s.bewertbar ? 'Keine Note – zu wenig Anwesenheit' : s.naechste && s.fehlen != null ? `Noch ${s.fehlen} Punkt${s.fehlen === 1 ? '' : 'e'} bis ${noteText(s.naechste.note, k.skala)}` : 'Höchste Stufe erreicht!'}
               </Text>
             </View>
           ) : null}
@@ -183,9 +183,14 @@ function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden, onZuklappe
         ) : null}
         <Kachel klein={handy} zahl={String(s.abgelehnt)} text="abgelehnt" unter="ohne Punkte" farbe={s.abgelehnt ? farben.rot : farben.textLeise} />
       </View>
-      {s.entschuldigt && k.skala !== 'punkte' ? (
+      {!s.bewertbar && k.skala !== 'punkte' ? (
         <Hinweis
-          text={`Du hast ${s.entschuldigt === 1 ? 'einmal' : `${s.entschuldigt}-mal`} entschuldigt gefehlt. Deshalb brauchst du für jede Stufe nur ${Math.round(s.quote * 100)} % der Punkte.`}
+          text={`Du warst an weniger als ${Math.round(s.mindest * 100)} % der Termine da (entschuldigte Fehltage eingerechnet). Dafür gibt es aus dem Punktekonto keine Note – sprich mit deiner Lehrkraft, wie du das ausgleichen kannst.`}
+          icon="alert-circle-outline" farbe={farben.rot} hintergrund="#FEE2E2"
+        />
+      ) : s.entschuldigt && k.skala !== 'punkte' ? (
+        <Hinweis
+          text={`Du hast ${s.entschuldigt === 1 ? 'einmal' : `${s.entschuldigt}-mal`} entschuldigt gefehlt. Deshalb brauchst du für jede Stufe nur ${Math.round(s.tabQuote * 100)} % der Punkte.`}
           icon="information-outline" farbe={farben.primary} hintergrund={farben.primaryZart}
         />
       ) : null}
@@ -254,7 +259,7 @@ function KontoAnsicht({ daten, heute, handy, onChallenge, onNeuLaden, onZuklappe
       {/* Notentabelle */}
       {k.skala !== 'punkte' && s.tabelle.length ? (
         <View style={styles.karte}>
-          <Text style={styles.karteTitel}>So viele Punkte brauchst du{s.quote < 1 ? ' (angepasst)' : ''}</Text>
+          <Text style={styles.karteTitel}>So viele Punkte brauchst du{s.tabQuote < 1 ? ' (angepasst)' : ''}</Text>
           <View style={styles.tabelle}>
             {[...s.tabelle].reverse().map((g) => {
               const hier = s.note === g.note;
