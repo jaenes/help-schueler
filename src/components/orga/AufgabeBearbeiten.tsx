@@ -222,7 +222,7 @@ function Frage({ text, wert, onWahl, ja, nein }: {
 }
 
 /** Kleine Datumswahl ohne Zusatzpaket: Schnellwahl + blätterbare Woche */
-function DatumWahl({ wert, heute, onWahl }: { wert: string | null; heute: string; onWahl: (t: string | null) => void }) {
+export function DatumWahl({ wert, heute, onWahl }: { wert: string | null; heute: string; onWahl: (t: string | null) => void }) {
   const [montag, setMontag] = useState(() => montagVon(wert ?? heute));
   return (
     <View style={{ gap: 8 }}>

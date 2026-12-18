@@ -3,11 +3,13 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Geraet } from '../../lib/layout';
 import {
-  aktuell, alleKompetenzen, alsAbschluss, alsAnmeldung, pruefeAnmeldung, alsReflexion as alsAnmeldungLesen, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
+  aktuell, alleKompetenzen, alsAbschluss, alsAnmeldung, leseAnmeldung, pruefeAnmeldung, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
   METHODE_PLAN, METHODE_SONSTIGES, METHODEN_GRUPPEN, offeneRueckgabe, pruefeAbschluss, pruefeReflexion, pruefeZiel, selbstnoteText, SOZIALFORMEN,
   type Abschluss, type Art, type Eintrag, type Inhalt, type LaReflexion, type Methode, type Prozessnote, type Sozialform, type Ziel,
 } from '../../lib/prozessnote';
 import { ladeEntwurf, speichereEntwurf } from '../../lib/useProzessnote';
+import { isoTag, kurzDatum } from '../../lib/planung';
+import { DatumWahl } from '../orga/AufgabeBearbeiten';
 import { farben } from '../../lib/theme';
 import { Hinweis } from '../orga/gemeinsam';
 import { Chips, Frage, KompetenzKnopf, Textfeld } from './Felder';
@@ -54,13 +56,15 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
   const [anmelden, setAnmelden] = useState(false);
   const kons = art === 'la' && anmelden && !konsDa && !lesen;
   const [angemeldet, setAngemeldet] = useState(false);
+  const [wann, setWann] = useState<string | null>(null);
+  const heute = isoTag(new Date());
 
   // Entwurf bei jeder Änderung auf dem Gerät halten
   useEffect(() => {
     if (!lesen && !gesendet) speichereEntwurf(ich, pn.id, art, laId, inhalt);
   }, [inhalt, lesen, gesendet, ich, pn.id, art, laId]);
 
-  const probleme = lesen ? [] : kons ? pruefeAnmeldung(inhalt as LaReflexion) : art === 'ziel' ? pruefeZiel(inhalt as Ziel, pn.k) : art === 'la' ? pruefeReflexion(inhalt as LaReflexion) : pruefeAbschluss(inhalt as Abschluss, pn.k.skala);
+  const probleme = lesen ? [] : kons ? pruefeAnmeldung(inhalt as LaReflexion, wann ?? '', heute) : art === 'ziel' ? pruefeZiel(inhalt as Ziel, pn.k) : art === 'la' ? pruefeReflexion(inhalt as LaReflexion) : pruefeAbschluss(inhalt as Abschluss, pn.k.skala);
   const setze = <T extends Inhalt>(patch: Partial<T>) => { setInhalt((alt) => ({ ...(alt as T), ...patch })); setSicher(false); };
 
   const absenden = async () => {
@@ -71,7 +75,7 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
     setFehler(null);
     try {
       if (kons) {
-        await onAbschicken(alsAnmeldung(inhalt as LaReflexion), 'kons');
+        await onAbschicken(alsAnmeldung(inhalt as LaReflexion, wann ?? ''), 'kons');
         setAngemeldet(true);
         setAnmelden(false);
         setVersucht(false);
@@ -147,6 +151,12 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
                       </>
                     ) : null}
                     <ReflexionForm pn={pn} frage={la.titel} planSozialform={la.sozialform} r={inhalt as LaReflexion} setze={setze} methoden={methoden} ich={ich} lesen={lesen} nurAnmeldung={kons} />
+                    {kons ? (
+                      <View style={styles.abschnitt}>
+                        <Frage nummer={3} titel="Wann möchtest du vorstellen? (optional)" hilfe="Dein Wunschtermin – deine Lehrkraft plant damit, entscheidet aber selbst." />
+                        <DatumWahl wert={wann} heute={heute} onWahl={(t) => { setWann(t); setSicher(false); }} />
+                      </View>
+                    ) : null}
                   </>
                 ) : null}
                 {art === 'abschluss' ? <AbschlussForm pn={pn} a={inhalt as Abschluss} setze={setze} lesen={lesen} ziel={aktuell(eig, 'ziel')} /> : null}
@@ -330,7 +340,7 @@ function ReflexionForm({ pn, frage, planSozialform, r, setze, methoden, ich, les
 
 /** Bereits abgeschickte Anmeldung zur Konsolidierung */
 function KonsFest({ a }: { a: Eintrag }) {
-  const k = alsAnmeldungLesen(a.inhalt);
+  const k = leseAnmeldung(a.inhalt);
   const methode = k.methode === METHODE_SONSTIGES ? k.methodeSonstiges || k.methode : k.methode;
   const wer = k.sozialform && k.sozialform !== 'EA' ? ` · mit ${k.mitWem.join(', ')}` : k.sozialform ? ' · Einzelarbeit' : '';
   return (
@@ -338,7 +348,7 @@ function KonsFest({ a }: { a: Eintrag }) {
       <MaterialCommunityIcons name="presentation" size={20} color={farben.primaryDunkel} />
       <View style={{ flex: 1, gap: 2 }}>
         <Text style={styles.konsFestText}>Zur Konsolidierung angemeldet am {new Date(a.t).toLocaleDateString('de-DE')}</Text>
-        <Text style={styles.leise}>{methode}{wer}</Text>
+        <Text style={styles.leise}>{methode}{wer}{k.wann ? ` · Wunschtermin ${kurzDatum(k.wann)}` : ''}</Text>
       </View>
     </View>
   );

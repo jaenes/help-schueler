@@ -77,6 +77,8 @@ export interface KonsAnmeldung {
   methodeSonstiges: string;
   sozialform: Sozialform | '';
   mitWem: string[];
+  /** Wunschtermin (JJJJ-MM-TT), optional */
+  wann: string;
 }
 export type Zustimmung = 'ja' | 'teilweise' | 'nein';
 export const ZUSTIMMUNG: Record<Zustimmung, string> = { ja: 'trifft zu', teilweise: 'trifft teilweise zu', nein: 'trifft nicht zu' };
@@ -328,8 +330,9 @@ export function pruefeReflexion(r: LaReflexion): string[] {
   return f;
 }
 /** Anmeldung zur Konsolidierung: Methode und Sozialform, bei PA/GA das Team – keine Antwort, keine Begründung */
-export function pruefeAnmeldung(r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>): string[] {
+export function pruefeAnmeldung(r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>, wann = '', heute = ''): string[] {
   const f: string[] = [];
+  if (wann && heute && wann < heute) f.push('Der Wunschtermin liegt in der Vergangenheit – wähle einen anderen Tag oder „ohne Datum“.');
   if (!r.methode) f.push('Wähle die Methode, mit der du deine Lernaufgabe vorstellst.');
   else if (r.methode === METHODE_SONSTIGES && !r.methodeSonstiges.trim()) f.push('Schreib bei „Sonstiges“ dazu, welche Methode es ist.');
   if (!r.sozialform) f.push('Wähle die Sozialform.');
@@ -337,8 +340,13 @@ export function pruefeAnmeldung(r: Pick<LaReflexion, 'methode' | 'methodeSonstig
   else if (r.sozialform === 'GA' && r.mitWem.length < 2) f.push('Wähle alle aus deiner Gruppe (mindestens zwei).');
   return f;
 }
-export const alsAnmeldung = (r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>): KonsAnmeldung =>
-  ({ methode: r.methode, methodeSonstiges: r.methode === METHODE_SONSTIGES ? r.methodeSonstiges : '', sozialform: r.sozialform, mitWem: r.sozialform === 'EA' ? [] : r.mitWem });
+export const alsAnmeldung = (r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>, wann = ''): KonsAnmeldung =>
+  ({ methode: r.methode, methodeSonstiges: r.methode === METHODE_SONSTIGES ? r.methodeSonstiges : '', sozialform: r.sozialform, mitWem: r.sozialform === 'EA' ? [] : r.mitWem, wann });
+/** Abgeschickte Anmeldung robust lesen */
+export const leseAnmeldung = (i: Record<string, unknown>): KonsAnmeldung => ({
+  methode: text(i.methode), methodeSonstiges: text(i.methodeSonstiges), sozialform: sf(i.sozialform), mitWem: tl(i.mitWem),
+  wann: /^\d{4}-\d{2}-\d{2}$/.test(text(i.wann)) ? text(i.wann) : '',
+});
 
 /** Kein Fehler, nur ein Hinweis */
 export const antwortZuLang = (r: LaReflexion) => saetze(r.antwort) > 3;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   aktuell, alsAbschluss, leererAbschluss, leereReflexion, leeresZiel, leseKonfiguration, methodenListe, METHODE_PLAN, METHODE_SONSTIGES, METHODENBOX_EINGEBAUT, offeneRueckgabe,
-  alsAnmeldung, pruefeAbschluss, pruefeAnmeldung, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
+  alsAnmeldung, leseAnmeldung, pruefeAbschluss, pruefeAnmeldung, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
 } from './prozessnote.ts';
 
 const pn = (k: Record<string, unknown> = {}): Prozessnote => ({
@@ -139,7 +139,7 @@ test('Konsolidierung: Anmeldung braucht nur Methode, Sozialform und Team – kei
   assert.deepEqual(pruefeAnmeldung({ ...r, mitWem: ['Ada', 'Ben'] }), []);
   assert.equal(pruefeAnmeldung({ ...r, sozialform: 'EA' }).length, 0);
   assert.equal(pruefeAnmeldung({ ...r, sozialform: 'EA', methode: METHODE_SONSTIGES }).length, 1);
-  assert.deepEqual(alsAnmeldung({ ...r, sozialform: 'EA', methodeSonstiges: 'alt' }), { methode: 'Podcast', methodeSonstiges: '', sozialform: 'EA', mitWem: [] });
+  assert.deepEqual(alsAnmeldung({ ...r, sozialform: 'EA', methodeSonstiges: 'alt' }, '2026-12-21'), { methode: 'Podcast', methodeSonstiges: '', sozialform: 'EA', mitWem: [], wann: '2026-12-21' });
 });
 
 test('Konsolidierung: eigener Eintrag je Lernaufgabe, zählt nicht als Reflexion, mehrere je Plan', () => {
@@ -150,4 +150,13 @@ test('Konsolidierung: eigener Eintrag je Lernaufgabe, zählt nicht als Reflexion
   assert.equal(s.reflektiert, 0);
   assert.equal(s.erledigt, 1);
   assert.equal(aktuell([e('kons', 'a')], 'kons', 'b'), null);
+});
+
+test('Konsolidierung: Wunschtermin ist optional, aber nicht in der Vergangenheit', () => {
+  const r = { ...leereReflexion(), methode: 'Podcast', sozialform: 'EA' as const };
+  assert.deepEqual(pruefeAnmeldung(r, '', '2026-12-18'), []);
+  assert.deepEqual(pruefeAnmeldung(r, '2026-12-18', '2026-12-18'), []);
+  assert.equal(pruefeAnmeldung(r, '2026-12-17', '2026-12-18').length, 1);
+  assert.equal(leseAnmeldung({ methode: 'Podcast', wann: '21.12.' }).wann, '');
+  assert.equal(leseAnmeldung({ wann: '2026-12-21' }).wann, '2026-12-21');
 });
