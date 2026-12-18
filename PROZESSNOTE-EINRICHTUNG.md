@@ -57,8 +57,8 @@ Warum das ohne Flow reicht:
 | Titel (vorhanden) | | Schüler-App | z. B. „Reflexion LA 2“ |
 | `ProzessnoteId` | Zahl | Schüler-App | Id aus „HeLP Prozessnoten“, 0 Dezimalstellen, **indiziert** |
 | `StudentEmail` | Eine Textzeile | Schüler-App | kleingeschrieben, **indiziert**; maßgeblich ist trotzdem „Erstellt von“ |
-| `Art` | Auswahl | Schüler-App | `ziel`, `la`, `abschluss` |
-| `LernaufgabeId` | Eine Textzeile | Schüler-App | nur bei `la` |
+| `Art` | Auswahl | Schüler-App | `ziel`, `la`, `abschluss`, `kons` (Anmeldung zur Konsolidierung) |
+| `LernaufgabeId` | Eine Textzeile | Schüler-App | nur bei `la` und `kons` |
 | `Inhalt` | Mehrere Textzeilen | Schüler-App | **Nur-Text**, JSON, siehe unten |
 | `Status` | Auswahl | Schüler-App (`abgegeben`), Lehrkraft | `abgegeben`, `zurueckgegeben`; Standard `abgegeben` |
 | `Rueckmeldung` | Mehrere Textzeilen, Nur-Text | Lehrkraft | Hinweis beim Zurückgeben, die App zeigt ihn an |
@@ -67,6 +67,8 @@ Warum das ohne Flow reicht:
 - **Lesezugriff:** „Vom Benutzer erstellte Elemente lesen“
 - **Erstellungs- und Bearbeitungszugriff:** „Elemente erstellen und vom Benutzer erstellte Elemente bearbeiten“
 - **Anlagen:** deaktiviert
+
+> **Bestehende Liste nachrüsten (Konsolidierung, an der BBS II am 18.12.2026 erledigt):** In „HeLP Reflexionen“ → Spalte `Art` bearbeiten → Auswahlmöglichkeit `kons` ergänzen. Ohne diesen Wert lehnt SharePoint die Anmeldung zur Konsolidierung ab; Reflexionen gehen weiter.
 
 **Versionsverwaltung** eingeschaltet lassen.
 
@@ -166,6 +168,8 @@ HeLP Desk schreibt sie beim Starten aus dem Plan.
 // Art "la"
 { "antwort": "…", "methode": "Mindmap", "methodeSonstiges": "", "methodeWarum": "…",
   "sozialform": "GA", "mitWem": ["Ada Muster", "Ben Beispiel"], "sozialWarum": "…" }
+// Art "kons" – Anmeldung zur Konsolidierung, vor der Reflexion; je Lernaufgabe eine, je Plan beliebig viele
+{ "methode": "Podcast", "methodeSonstiges": "", "sozialform": "PA", "mitWem": ["Ada Muster"], "wann": "2026-12-21" }   // wann: Wunschtermin, optional ("")
 // Art "abschluss"
 { "gelernt": "…", "gutFunktioniert": "…", "andersMachen": "…", "inhaltlich": "…", "selbstnote": 12 }
 ```

@@ -3,16 +3,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Geraet } from '../../lib/layout';
 import {
-  aktuell, alleKompetenzen, alsAbschluss, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
+  aktuell, alleKompetenzen, alsAbschluss, alsAnmeldung, leseAnmeldung, pruefeAnmeldung, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
   METHODE_PLAN, METHODE_SONSTIGES, METHODEN_GRUPPEN, offeneRueckgabe, pruefeAbschluss, pruefeReflexion, pruefeZiel, selbstnoteText, SOZIALFORMEN,
   type Abschluss, type Art, type Eintrag, type Inhalt, type LaReflexion, type Methode, type Prozessnote, type Sozialform, type Ziel,
 } from '../../lib/prozessnote';
 import { ladeEntwurf, speichereEntwurf } from '../../lib/useProzessnote';
+import { isoTag, kurzDatum } from '../../lib/planung';
+import { DatumWahl } from '../orga/AufgabeBearbeiten';
 import { farben } from '../../lib/theme';
 import { Hinweis } from '../orga/gemeinsam';
 import { Chips, Frage, KompetenzKnopf, Textfeld } from './Felder';
 
-const TITEL: Record<Art, string> = { ziel: 'Zielvereinbarung', la: 'Reflexion', abschluss: 'Abschlussreflexion' };
+const TITEL: Record<Art, string> = { ziel: 'Zielvereinbarung', la: 'Reflexion', abschluss: 'Abschlussreflexion', kons: 'Konsolidierung' };
 
 /**
  * Ein Teil der Prozessnote: ausfüllen (mit Entwurf auf dem Gerät) oder – wenn abgeschickt – nur ansehen.
@@ -27,7 +29,8 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
   ich: string;
   geraet: Geraet;
   onSchliessen: () => void;
-  onAbschicken: (inhalt: Inhalt) => Promise<void>;
+  /** art 'kons': Anmeldung zur Konsolidierung statt der Reflexion */
+  onAbschicken: (inhalt: Inhalt, art?: Art) => Promise<void>;
 }) {
   const eig = useMemo(() => eintraege.filter((e) => e.pnId === pn.id), [eintraege, pn.id]);
   const fertig = aktuell(eig, art, laId);
@@ -47,13 +50,21 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
   const [fehler, setFehler] = useState<string | null>(null);
   const [gesendet, setGesendet] = useState(false);
   const [versucht, setVersucht] = useState(false);
+  // Anmeldung zur Konsolidierung: eigener Eintrag (Art „kons“) vor der Reflexion; die Reflexion bleibt danach als Entwurf offen
+  const konsDa = art === 'la' ? aktuell(eig, 'kons', laId) : null;
+  const konsZurueck = art === 'la' && !konsDa ? offeneRueckgabe(eig, 'kons', laId) : null;
+  const [anmelden, setAnmelden] = useState(false);
+  const kons = art === 'la' && anmelden && !konsDa && !lesen;
+  const [angemeldet, setAngemeldet] = useState(false);
+  const [wann, setWann] = useState<string | null>(null);
+  const heute = isoTag(new Date());
 
   // Entwurf bei jeder Änderung auf dem Gerät halten
   useEffect(() => {
     if (!lesen && !gesendet) speichereEntwurf(ich, pn.id, art, laId, inhalt);
   }, [inhalt, lesen, gesendet, ich, pn.id, art, laId]);
 
-  const probleme = lesen ? [] : art === 'ziel' ? pruefeZiel(inhalt as Ziel, pn.k) : art === 'la' ? pruefeReflexion(inhalt as LaReflexion) : pruefeAbschluss(inhalt as Abschluss, pn.k.skala);
+  const probleme = lesen ? [] : kons ? pruefeAnmeldung(inhalt as LaReflexion, wann ?? '', heute) : art === 'ziel' ? pruefeZiel(inhalt as Ziel, pn.k) : art === 'la' ? pruefeReflexion(inhalt as LaReflexion) : pruefeAbschluss(inhalt as Abschluss, pn.k.skala);
   const setze = <T extends Inhalt>(patch: Partial<T>) => { setInhalt((alt) => ({ ...(alt as T), ...patch })); setSicher(false); };
 
   const absenden = async () => {
@@ -63,8 +74,15 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
     setSendet(true);
     setFehler(null);
     try {
-      await onAbschicken(inhalt);
-      setGesendet(true);
+      if (kons) {
+        await onAbschicken(alsAnmeldung(inhalt as LaReflexion, wann ?? ''), 'kons');
+        setAngemeldet(true);
+        setAnmelden(false);
+        setVersucht(false);
+      } else {
+        await onAbschicken(inhalt);
+        setGesendet(true);
+      }
     } catch (e) {
       setFehler(e instanceof Error ? e.message : 'Abschicken hat nicht geklappt.');
     } finally {
@@ -81,7 +99,7 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
           <View style={styles.kopf}>
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.ober}>{pn.k.fach ? `${pn.k.fach} · ` : ''}{pn.k.thema || pn.titel}</Text>
-              <Text style={styles.ueberschrift}>{art === 'la' && la ? `${TITEL.la} · LA ${la.nummer}` : TITEL[art]}</Text>
+              <Text style={styles.ueberschrift}>{art === 'la' && la ? `${kons ? 'Zur Konsolidierung anmelden' : TITEL.la} · LA ${la.nummer}` : TITEL[art]}</Text>
             </View>
             {fertig ? <View style={styles.fest}><MaterialCommunityIcons name="lock-check-outline" size={14} color={farben.gruen} /><Text style={styles.festText}>abgeschickt</Text></View> : null}
             <Pressable accessibilityRole="button" accessibilityLabel="Schließen" onPress={onSchliessen} hitSlop={10}>
@@ -90,7 +108,15 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
           </View>
 
           <ScrollView contentContainerStyle={{ gap: 18, padding: 20, paddingTop: 4 }} keyboardShouldPersistTaps="handled">
-            {gesendet ? (
+            {angemeldet ? (
+              <View style={styles.fertig}>
+                <MaterialCommunityIcons name="presentation" size={56} color={farben.primary} />
+                <Text style={styles.fertigTitel}>Angemeldet!</Text>
+                <Text style={[styles.leise, { textAlign: 'center' }]}>{`Du bist zur Konsolidierung von LA ${la?.nummer ?? ''} angemeldet. Deine Lehrkraft sieht das in HeLP Desk.${(inhalt as LaReflexion).sozialform !== 'EA' ? ' Denk dran: Alle aus deinem Team müssen sich selbst anmelden.' : ''} Deine Reflexion schreibst du später – was du schon eingetragen hast, bleibt als Entwurf.`}</Text>
+                <Pressable accessibilityRole="button" onPress={() => setAngemeldet(false)} style={[styles.senden, { alignSelf: 'stretch' }]}><Text style={styles.sendenText}>Weiter zur Reflexion</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={onSchliessen} style={{ paddingVertical: 8 }}><Text style={styles.rasterKnopfText}>Schließen</Text></Pressable>
+              </View>
+            ) : gesendet ? (
               <View style={styles.fertig}>
                 <MaterialCommunityIcons name="check-decagram" size={56} color={farben.gruen} />
                 <Text style={styles.fertigTitel}>Abgeschickt!</Text>
@@ -102,28 +128,52 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
                 {zurueck && !fertig ? (
                   <Hinweis text={`Deine Lehrkraft hat diesen Teil zurückgegeben${zurueck.rueck ? `: „${zurueck.rueck}“` : '.'} Überarbeite ihn und schick ihn neu ab.`} icon="backup-restore" farbe={farben.primary} hintergrund={farben.primaryZart} />
                 ) : null}
-                {!lesen && !zurueck ? (
+                {kons ? (
+                  <Hinweis text="Mit der Anmeldung schickst du nur Methode, Sozialform und dein Team ab. Die Reflexion schreibst du später – sie bleibt hier als Entwurf." icon="presentation" farbe={farben.primaryDunkel} hintergrund={farben.primaryZart} />
+                ) : !lesen && !zurueck ? (
                   <Hinweis text="Dein Entwurf bleibt auf diesem Gerät, bis du abschickst. Danach kannst du nichts mehr ändern, nur noch ansehen." icon="content-save-outline" farbe={farben.textLeise} hintergrund="#F4F4F7" />
                 ) : null}
                 {pn.status !== 'aktiv' && !fertig ? <Hinweis text="Diese Prozessreflexion ist abgeschlossen." icon="lock-outline" /> : null}
 
                 {art === 'ziel' ? <ZielForm pn={pn} z={inhalt as Ziel} setze={setze} methoden={methoden} lesen={lesen} /> : null}
-                {art === 'la' && la ? <ReflexionForm pn={pn} frage={la.titel} planSozialform={la.sozialform} r={inhalt as LaReflexion} setze={setze} methoden={methoden} ich={ich} lesen={lesen} /> : null}
+                {art === 'la' && la ? (
+                  <>
+                    {konsDa ? <KonsFest a={konsDa} /> : !lesen && pn.status === 'aktiv' ? (
+                      <>
+                        {konsZurueck ? <Hinweis text={`Deine Lehrkraft hat deine Anmeldung zur Konsolidierung zurückgegeben${konsZurueck.rueck ? `: „${konsZurueck.rueck}“` : '.'} Du kannst dich neu anmelden.`} icon="backup-restore" farbe={farben.primary} hintergrund={farben.primaryZart} /> : null}
+                        <Pressable accessibilityRole="checkbox" accessibilityState={{ checked: anmelden }} onPress={() => { setAnmelden((a) => !a); setSicher(false); setVersucht(false); }} style={({ pressed }) => [styles.kons, anmelden && styles.konsAn, pressed && { opacity: 0.85 }]}>
+                          <MaterialCommunityIcons name={anmelden ? 'checkbox-marked' : 'checkbox-blank-outline'} size={24} color={anmelden ? farben.primary : farben.textLeise} />
+                          <View style={{ flex: 1, gap: 2 }}>
+                            <Text style={styles.konsTitel}>Ich will diese Lernaufgabe konsolidieren</Text>
+                            <Text style={styles.leise}>{anmelden ? 'Gib unten an, mit welcher Methode und in welcher Sozialform du vorstellst – bei Partner- oder Gruppenarbeit auch dein Team.' : 'Du willst dein Ergebnis vorstellen? Kreuz an und melde dich an – noch bevor du die Reflexion schreibst.'}</Text>
+                          </View>
+                        </Pressable>
+                      </>
+                    ) : null}
+                    <ReflexionForm pn={pn} frage={la.titel} planSozialform={la.sozialform} r={inhalt as LaReflexion} setze={setze} methoden={methoden} ich={ich} lesen={lesen} nurAnmeldung={kons} />
+                    {kons ? (
+                      <View style={styles.abschnitt}>
+                        <Frage nummer={3} titel="Wann möchtest du vorstellen? (optional)" hilfe="Dein Wunschtermin – deine Lehrkraft plant damit, entscheidet aber selbst." />
+                        <DatumWahl wert={wann} heute={heute} onWahl={(t) => { setWann(t); setSicher(false); }} />
+                      </View>
+                    ) : null}
+                  </>
+                ) : null}
                 {art === 'abschluss' ? <AbschlussForm pn={pn} a={inhalt as Abschluss} setze={setze} lesen={lesen} ziel={aktuell(eig, 'ziel')} /> : null}
 
                 {!lesen ? (
                   <View style={{ gap: 10 }}>
                     {versucht ? probleme.map((f) => <Hinweis key={f} text={f} icon="alert-circle-outline" farbe={farben.rot} hintergrund="#FEF2F2" />) : null}
                     {fehler ? <Hinweis text={fehler} icon="cloud-alert-outline" farbe={farben.rot} hintergrund="#FEF2F2" /> : null}
-                    {sicher ? <Hinweis text="Wirklich abschicken? Danach kannst du nichts mehr ändern." icon="lock-alert-outline" farbe={farben.primary} hintergrund={farben.primaryZart} /> : null}
+                    {sicher ? <Hinweis text={kons ? 'Wirklich anmelden? Zurücknehmen kann die Anmeldung nur deine Lehrkraft.' : 'Wirklich abschicken? Danach kannst du nichts mehr ändern.'} icon="lock-alert-outline" farbe={farben.primary} hintergrund={farben.primaryZart} /> : null}
                     <Pressable
                       accessibilityRole="button"
                       accessibilityState={{ disabled: sendet }}
                       onPress={absenden}
                       style={({ pressed }) => [styles.senden, { backgroundColor: pressed ? farben.primaryDunkel : farben.primary }, ((versucht && probleme.length > 0) || sendet) && { opacity: 0.45 }]}
                     >
-                      {sendet ? <ActivityIndicator color={farben.weiss} /> : <MaterialCommunityIcons name={sicher ? 'lock-check' : 'send'} size={20} color={farben.weiss} />}
-                      <Text style={styles.sendenText}>{sicher ? 'Ja, endgültig abschicken' : 'Abschicken'}</Text>
+                      {sendet ? <ActivityIndicator color={farben.weiss} /> : <MaterialCommunityIcons name={sicher ? 'lock-check' : kons ? 'presentation' : 'send'} size={20} color={farben.weiss} />}
+                      <Text style={styles.sendenText}>{kons ? (sicher ? 'Ja, anmelden' : 'Zur Konsolidierung anmelden') : sicher ? 'Ja, endgültig abschicken' : 'Abschicken'}</Text>
                     </Pressable>
                     {!versucht && probleme.length ? <Text style={[styles.leise, { textAlign: 'center' }]}>Noch {probleme.length} {probleme.length === 1 ? 'Punkt' : 'Punkte'} offen</Text> : null}
                   </View>
@@ -244,8 +294,10 @@ function MethodenWahl({ methoden, gewaehlt, mehrfach, lesen, onWahl }: { methode
 
 // ---------- Reflexion zu einer Lernaufgabe ----------
 
-function ReflexionForm({ pn, frage, planSozialform, r, setze, methoden, ich, lesen }: {
+function ReflexionForm({ pn, frage, planSozialform, r, setze, methoden, ich, lesen, nurAnmeldung }: {
   pn: Prozessnote; frage: string; planSozialform: string; r: LaReflexion; setze: (p: Partial<LaReflexion>) => void; methoden: Methode[]; ich: string; lesen: boolean;
+  /** Anmeldung zur Konsolidierung: nur Methode, Sozialform und Team */
+  nurAnmeldung?: boolean;
 }) {
   const andere = pn.k.mitglieder.filter((m) => m.mail !== ich);
   const mitWemWahl = (name: string) => {
@@ -258,28 +310,47 @@ function ReflexionForm({ pn, frage, planSozialform, r, setze, methoden, ich, les
         <Text style={styles.frageKlein}>Die Frage der Lernaufgabe</Text>
         <Text style={styles.frageGross}>{frage}</Text>
       </View>
+      {nurAnmeldung ? null : (
+        <View style={styles.abschnitt}>
+          <Frage nummer={1} titel="Beantworte die Frage in 1 bis 3 Sätzen" />
+          <Textfeld lesen={lesen} wert={r.antwort} onAendern={(w) => setze({ antwort: w })} platzhalter="Deine Antwort in eigenen Worten …" zeilen={3} saetzeMax={3} />
+        </View>
+      )}
       <View style={styles.abschnitt}>
-        <Frage nummer={1} titel="Beantworte die Frage in 1 bis 3 Sätzen" />
-        <Textfeld lesen={lesen} wert={r.antwort} onAendern={(w) => setze({ antwort: w })} platzhalter="Deine Antwort in eigenen Worten …" zeilen={3} saetzeMax={3} />
-      </View>
-      <View style={styles.abschnitt}>
-        <Frage nummer={2} titel="Methodische Arbeit: welche Methode hast du genutzt?" />
+        <Frage nummer={nurAnmeldung ? 1 : 2} titel={nurAnmeldung ? 'Mit welcher Methode stellst du deine Lernaufgabe vor?' : 'Methodische Arbeit: welche Methode hast du genutzt?'} />
         <MethodenWahl methoden={methoden} gewaehlt={r.methode ? [r.methode] : []} lesen={lesen} onWahl={(m) => setze({ methode: r.methode === m ? '' : m, ...(m === METHODE_PLAN ? { methodeWarum: '' } : {}) })} />
         {r.methode === METHODE_SONSTIGES ? <Textfeld lesen={lesen} label="Welche?" wert={r.methodeSonstiges} onAendern={(w) => setze({ methodeSonstiges: w })} platzhalter="z. B. Comic, Quiz, Lernvideo angeschaut …" zeilen={1} /> : null}
-        {r.methode === METHODE_PLAN ? null : <Textfeld lesen={lesen} label="Begründe knapp, warum du dich für diese Methode entschieden hast" wert={r.methodeWarum} onAendern={(w) => setze({ methodeWarum: w })} platzhalter="Warum diese Methode?" zeilen={2} />}
+        {r.methode === METHODE_PLAN || nurAnmeldung ? null : <Textfeld lesen={lesen} label="Begründe knapp, warum du dich für diese Methode entschieden hast" wert={r.methodeWarum} onAendern={(w) => setze({ methodeWarum: w })} platzhalter="Warum diese Methode?" zeilen={2} />}
       </View>
       <View style={styles.abschnitt}>
-        <Frage nummer={3} titel="Welche Sozialform hast du gewählt?" hilfe={planSozialform && planSozialform !== 'frei' ? `Im Plan steht: ${planSozialform}` : undefined} />
+        <Frage nummer={nurAnmeldung ? 2 : 3} titel="Welche Sozialform hast du gewählt?" hilfe={planSozialform && planSozialform !== 'frei' ? `Im Plan steht: ${planSozialform}` : undefined} />
         <Chips lesen={lesen} optionen={(Object.keys(SOZIALFORMEN) as Sozialform[]).map((s) => ({ key: s, text: SOZIALFORMEN[s].name }))} gewaehlt={r.sozialform ? [r.sozialform] : []} onWahl={(s) => setze({ sozialform: r.sozialform === s ? '' : (s as Sozialform), mitWem: s === 'EA' ? [] : s === 'PA' ? r.mitWem.slice(0, 1) : r.mitWem })} />
         {r.sozialform === 'PA' || r.sozialform === 'GA' ? (
           <View style={{ gap: 5 }}>
             <Text style={styles.bereich}>{r.sozialform === 'PA' ? 'Mit wem?' : 'Mit wem? (alle aus deiner Gruppe)'}</Text>
             {andere.length || lesen ? <Chips lesen={lesen} optionen={(lesen ? r.mitWem.map((n) => ({ name: n })) : andere).map((m) => ({ key: m.name, text: m.name }))} gewaehlt={r.mitWem} onWahl={mitWemWahl} /> : <Text style={styles.leise}>Die Kursliste fehlt noch – bitte deiner Lehrkraft Bescheid geben.</Text>}
+            {nurAnmeldung ? <Hinweis text="Konsolidierung im Team: Alle, die du hier auswählst, melden sich in ihrer eigenen App ebenfalls an – mit denselben Leuten." icon="account-group-outline" farbe={farben.primaryDunkel} hintergrund={farben.primaryZart} /> : null}
           </View>
         ) : null}
-        <Textfeld lesen={lesen} label="Warum?" wert={r.sozialWarum} onAendern={(w) => setze({ sozialWarum: w })} platzhalter="Warum hast du so gearbeitet?" zeilen={2} />
+        {nurAnmeldung ? null : <Textfeld lesen={lesen} label="Warum?" wert={r.sozialWarum} onAendern={(w) => setze({ sozialWarum: w })} platzhalter="Warum hast du so gearbeitet?" zeilen={2} />}
       </View>
     </>
+  );
+}
+
+/** Bereits abgeschickte Anmeldung zur Konsolidierung */
+function KonsFest({ a }: { a: Eintrag }) {
+  const k = leseAnmeldung(a.inhalt);
+  const methode = k.methode === METHODE_SONSTIGES ? k.methodeSonstiges || k.methode : k.methode;
+  const wer = k.sozialform && k.sozialform !== 'EA' ? ` · mit ${k.mitWem.join(', ')}` : k.sozialform ? ' · Einzelarbeit' : '';
+  return (
+    <View style={styles.konsFest}>
+      <MaterialCommunityIcons name="presentation" size={20} color={farben.primaryDunkel} />
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={styles.konsFestText}>Zur Konsolidierung angemeldet am {new Date(a.t).toLocaleDateString('de-DE')}</Text>
+        <Text style={styles.leise}>{methode}{wer}{k.wann ? ` · Wunschtermin ${kurzDatum(k.wann)}` : ''}</Text>
+      </View>
+    </View>
   );
 }
 
@@ -361,6 +432,11 @@ const styles = StyleSheet.create({
   bereich: { fontSize: 12, fontWeight: '800', color: farben.textLeise, textTransform: 'uppercase', letterSpacing: 0.6 },
   rasterKnopf: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingVertical: 6 },
   rasterKnopfText: { color: farben.primary, fontWeight: '700', fontSize: 14 },
+  kons: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, borderRadius: 16, padding: 14, borderWidth: 1.5, borderColor: farben.rahmen },
+  konsAn: { borderColor: farben.primary, backgroundColor: farben.primaryZart },
+  konsTitel: { fontSize: 16, fontWeight: '800', color: farben.text },
+  konsFest: { flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: farben.primaryZart, borderRadius: 16, padding: 12 },
+  konsFestText: { fontSize: 14, fontWeight: '800', color: farben.primaryDunkel },
   frageKarte: { backgroundColor: farben.primaryZart, borderRadius: 16, padding: 14, gap: 4 },
   frageKlein: { fontSize: 12, fontWeight: '800', color: farben.primary, textTransform: 'uppercase', letterSpacing: 0.6 },
   frageGross: { fontSize: 18, fontWeight: '900', color: farben.text },

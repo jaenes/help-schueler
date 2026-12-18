@@ -3,7 +3,7 @@ import { Platform } from 'react-native';
 import { useAuth } from './auth';
 import { PUNKTE_SCOPES } from './config';
 import { DEMO_ICH_PN, demoProzessnote } from './demoProzessnote';
-import { methodenListe, METHODENBOX_EINGEBAUT, type Art, type Eintrag, type Inhalt, type Methode, type Prozessnote } from './prozessnote';
+import { methodenListe, METHODENBOX_EINGEBAUT, mitLa, type Art, type Eintrag, type Inhalt, type Methode, type Prozessnote } from './prozessnote';
 import { ladeMethodenbox, ladeProzessnoten, ProzessFehler, schickeAb } from './prozessnoteGraph';
 
 export interface ProzessnoteWert {
@@ -66,7 +66,7 @@ export function useProzessnote(): ProzessnoteWert {
       if (pn.status !== 'aktiv') throw new ProzessFehler(409, 'Diese Prozessreflexion ist abgeschlossen.');
       let neu: Eintrag;
       if (demo) {
-        neu = { id: `d${Date.now()}`, pnId, art, laId: art === 'la' ? laId : '', inhalt: inhalt as unknown as Record<string, unknown>, status: 'abgegeben', rueck: '', t: Date.now() };
+        neu = { id: `d${Date.now()}`, pnId, art, laId: mitLa(art) ? laId : '', inhalt: inhalt as unknown as Record<string, unknown>, status: 'abgegeben', rueck: '', t: Date.now() };
       } else {
         let token: string | null = null;
         try {
