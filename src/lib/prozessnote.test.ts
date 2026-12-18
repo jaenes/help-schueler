@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   aktuell, alsAbschluss, leererAbschluss, leereReflexion, leeresZiel, leseKonfiguration, methodenListe, METHODE_PLAN, METHODE_SONSTIGES, METHODENBOX_EINGEBAUT, offeneRueckgabe,
-  pruefeAbschluss, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
+  alsAnmeldung, pruefeAbschluss, pruefeAnmeldung, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
 } from './prozessnote.ts';
 
 const pn = (k: Record<string, unknown> = {}): Prozessnote => ({
@@ -131,4 +131,23 @@ test('Sätze zählen', () => {
   assert.equal(saetze(''), 0);
   assert.equal(saetze('Eins. Zwei! Drei? Vier'), 4);
   assert.equal(saetze('Nur ein Satz ohne Punkt'), 1);
+});
+
+test('Konsolidierung: Anmeldung braucht nur Methode, Sozialform und Team – keine Antwort', () => {
+  const r = { ...leereReflexion(), methode: 'Podcast', sozialform: 'GA' as const, mitWem: ['Ada'] };
+  assert.deepEqual(pruefeAnmeldung(r), ['Wähle alle aus deiner Gruppe (mindestens zwei).']);
+  assert.deepEqual(pruefeAnmeldung({ ...r, mitWem: ['Ada', 'Ben'] }), []);
+  assert.equal(pruefeAnmeldung({ ...r, sozialform: 'EA' }).length, 0);
+  assert.equal(pruefeAnmeldung({ ...r, sozialform: 'EA', methode: METHODE_SONSTIGES }).length, 1);
+  assert.deepEqual(alsAnmeldung({ ...r, sozialform: 'EA', methodeSonstiges: 'alt' }), { methode: 'Podcast', methodeSonstiges: '', sozialform: 'EA', mitWem: [] });
+});
+
+test('Konsolidierung: eigener Eintrag je Lernaufgabe, zählt nicht als Reflexion, mehrere je Plan', () => {
+  const p = pn();
+  const s = stand(p, [e('ziel'), e('kons', 'a'), e('kons', 'b'), e('kons', 'av', 'zurueckgegeben')]);
+  assert.deepEqual(s.kons, { a: true, b: true });
+  assert.equal(s.la.a, 'offen');
+  assert.equal(s.reflektiert, 0);
+  assert.equal(s.erledigt, 1);
+  assert.equal(aktuell([e('kons', 'a')], 'kons', 'b'), null);
 });

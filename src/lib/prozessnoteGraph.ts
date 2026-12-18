@@ -1,5 +1,5 @@
 import { config } from './config';
-import { leseKonfiguration, METHODENBOX_EINGEBAUT, type Art, type Eintrag, type Inhalt, type Prozessnote } from './prozessnote';
+import { leseKonfiguration, METHODENBOX_EINGEBAUT, mitLa, type Art, type Eintrag, type Inhalt, type Prozessnote } from './prozessnote';
 
 /**
  * Prozessnote in SharePoint (Microsoft Graph, delegiert, mit den Rechten der angemeldeten Person).
@@ -64,7 +64,7 @@ async function alle(token: string, pfad: string): Promise<Item[]> {
   return out;
 }
 
-const ARTEN: Art[] = ['ziel', 'la', 'abschluss'];
+const ARTEN: Art[] = ['ziel', 'la', 'abschluss', 'kons'];
 export const eintragAus = (it: Item): Eintrag => ({
   id: String(it.id),
   pnId: text(it.fields.ProzessnoteId),
@@ -115,17 +115,17 @@ export async function ladeProzessnoten(token: string): Promise<ProzessDaten> {
   return { ich, noten, eintraege };
 }
 
-const TITEL: Record<Art, string> = { ziel: 'Zielvereinbarung', la: 'Reflexion', abschluss: 'Abschlussreflexion' };
+const TITEL: Record<Art, string> = { ziel: 'Zielvereinbarung', la: 'Reflexion', abschluss: 'Abschlussreflexion', kons: 'Konsolidierung' };
 
 /** Schickt einen Teil ab. Braucht Sites.ReadWrite.All (delegiert); ändern kann man ihn danach nicht mehr. */
 export async function schickeAb(token: string, pn: Prozessnote, ich: string, art: Art, laId: string, inhalt: Inhalt): Promise<Eintrag> {
   const la = pn.k.lernaufgaben.find((l) => l.id === laId);
   const fields: Record<string, unknown> = {
-    Title: art === 'la' && la ? `${TITEL.la} LA ${la.nummer}` : TITEL[art],
+    Title: mitLa(art) && la ? `${TITEL[art]} LA ${la.nummer}` : TITEL[art],
     ProzessnoteId: Number(pn.id),
     StudentEmail: ich,
     Art: art,
-    LernaufgabeId: art === 'la' ? laId : '',
+    LernaufgabeId: mitLa(art) ? laId : '',
     Inhalt: JSON.stringify(inhalt),
     Status: 'abgegeben',
   };

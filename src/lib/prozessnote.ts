@@ -11,7 +11,8 @@
  */
 
 export type Skala = 'mss' | 'note';
-export type Art = 'ziel' | 'la' | 'abschluss';
+/** kons = Anmeldung zur Konsolidierung einer Lernaufgabe (vor der Reflexion, beliebig viele je Plan) */
+export type Art = 'ziel' | 'la' | 'abschluss' | 'kons';
 export type Sozialform = 'EA' | 'PA' | 'GA';
 export type EintragStatus = 'abgegeben' | 'zurueckgegeben';
 
@@ -70,6 +71,13 @@ export interface LaReflexion {
   mitWem: string[];
   sozialWarum: string;
 }
+/** Anmeldung zur Konsolidierung: womit und mit wem die Lernaufgabe vorgestellt wird */
+export interface KonsAnmeldung {
+  methode: string;
+  methodeSonstiges: string;
+  sozialform: Sozialform | '';
+  mitWem: string[];
+}
 export type Zustimmung = 'ja' | 'teilweise' | 'nein';
 export const ZUSTIMMUNG: Record<Zustimmung, string> = { ja: 'trifft zu', teilweise: 'trifft teilweise zu', nein: 'trifft nicht zu' };
 export interface Abschluss {
@@ -86,7 +94,7 @@ export interface Abschluss {
   /** Notenpunkte 0–15 oder Note 1–6, je nach Skala */
   selbstnote: number | null;
 }
-export type Inhalt = Ziel | LaReflexion | Abschluss;
+export type Inhalt = Ziel | LaReflexion | Abschluss | KonsAnmeldung;
 
 /** Eintrag aus „HeLP Reflexionen“ (nur die eigenen) */
 export interface Eintrag {
@@ -213,12 +221,14 @@ export function leseKonfiguration(roh: unknown): PnKonfiguration {
 // ---------- Stand ----------
 
 /** Jüngster Eintrag eines Teils, der nicht zurückgegeben ist */
+/** Teile, die zu einer Lernaufgabe gehören */
+export const mitLa = (art: Art) => art === 'la' || art === 'kons';
 export function aktuell(eintraege: Eintrag[], art: Art, laId = ''): Eintrag | null {
-  return [...eintraege].filter((e) => e.art === art && (art !== 'la' || e.laId === laId) && e.status !== 'zurueckgegeben').sort((a, b) => a.t - b.t).at(-1) ?? null;
+  return [...eintraege].filter((e) => e.art === art && (!mitLa(art) || e.laId === laId) && e.status !== 'zurueckgegeben').sort((a, b) => a.t - b.t).at(-1) ?? null;
 }
 /** Zurückgegebener Eintrag, der noch nicht neu geschrieben wurde (sonst null) */
 export function offeneRueckgabe(eintraege: Eintrag[], art: Art, laId = ''): Eintrag | null {
-  const teil = [...eintraege].filter((e) => e.art === art && (art !== 'la' || e.laId === laId)).sort((a, b) => a.t - b.t);
+  const teil = [...eintraege].filter((e) => e.art === art && (!mitLa(art) || e.laId === laId)).sort((a, b) => a.t - b.t);
   const letzter = teil.at(-1);
   return letzter && letzter.status === 'zurueckgegeben' ? letzter : null;
 }
@@ -228,6 +238,8 @@ export type TeilStatus = 'gesperrt' | 'offen' | 'zurueckgegeben' | 'abgegeben';
 export interface PnStand {
   ziel: TeilStatus;
   la: Record<string, TeilStatus>;
+  /** Lernaufgaben mit Anmeldung zur Konsolidierung (zählt nicht als Schritt) */
+  kons: Record<string, boolean>;
   abschluss: TeilStatus;
   pflicht: number;
   reflektiert: number;
@@ -246,6 +258,8 @@ export function stand(pn: Prozessnote, eintraege: Eintrag[], jetzt = Date.now())
   const las = pn.k.lernaufgaben, pflicht = las.filter((l) => !l.stufe);
   const la: Record<string, TeilStatus> = {};
   for (const l of las) la[l.id] = ziel === 'abgegeben' ? teil('la', l.id) : 'gesperrt';
+  const kons: Record<string, boolean> = {};
+  for (const l of las) if (aktuell(eig, 'kons', l.id)) kons[l.id] = true;
   const reflektiert = pflicht.filter((l) => la[l.id] === 'abgegeben').length;
   const vertiefungen = las.filter((l) => l.stufe && la[l.id] === 'abgegeben').length;
   const abschlussFrei = ziel === 'abgegeben' && reflektiert === pflicht.length;
@@ -266,7 +280,7 @@ export function stand(pn: Prozessnote, eintraege: Eintrag[], jetzt = Date.now())
       else if (abschluss !== 'abgegeben') naechstes = { art: 'abschluss', text: 'Abschlussreflexion schreiben' };
     }
   }
-  return { ziel, la, abschluss, pflicht: pflicht.length, reflektiert, vertiefungen, erledigt, gesamt: pflicht.length + 2, naechstes };
+  return { ziel, la, kons, abschluss, pflicht: pflicht.length, reflektiert, vertiefungen, erledigt, gesamt: pflicht.length + 2, naechstes };
 }
 
 // ---------- Prüfen vor dem Abschicken ----------
@@ -313,6 +327,19 @@ export function pruefeReflexion(r: LaReflexion): string[] {
   }
   return f;
 }
+/** Anmeldung zur Konsolidierung: Methode und Sozialform, bei PA/GA das Team – keine Antwort, keine Begründung */
+export function pruefeAnmeldung(r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>): string[] {
+  const f: string[] = [];
+  if (!r.methode) f.push('Wähle die Methode, mit der du deine Lernaufgabe vorstellst.');
+  else if (r.methode === METHODE_SONSTIGES && !r.methodeSonstiges.trim()) f.push('Schreib bei „Sonstiges“ dazu, welche Methode es ist.');
+  if (!r.sozialform) f.push('Wähle die Sozialform.');
+  else if (r.sozialform === 'PA' && r.mitWem.length !== 1) f.push('Wähle, mit wem du die Partnerarbeit vorstellst.');
+  else if (r.sozialform === 'GA' && r.mitWem.length < 2) f.push('Wähle alle aus deiner Gruppe (mindestens zwei).');
+  return f;
+}
+export const alsAnmeldung = (r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>): KonsAnmeldung =>
+  ({ methode: r.methode, methodeSonstiges: r.methode === METHODE_SONSTIGES ? r.methodeSonstiges : '', sozialform: r.sozialform, mitWem: r.sozialform === 'EA' ? [] : r.mitWem });
+
 /** Kein Fehler, nur ein Hinweis */
 export const antwortZuLang = (r: LaReflexion) => saetze(r.antwort) > 3;
 

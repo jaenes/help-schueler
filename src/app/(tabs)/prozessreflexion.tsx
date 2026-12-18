@@ -88,7 +88,7 @@ export default function Prozessreflexion() {
           ich={p.ich}
           geraet={geraet}
           onSchliessen={() => setTeil(null)}
-          onAbschicken={(inhalt) => p.abschicken(fuerTeil.id, teil.art, teil.laId, inhalt)}
+          onAbschicken={(inhalt, art) => p.abschicken(fuerTeil.id, art ?? teil.art, teil.laId, inhalt)}
         />
       ) : null}
     </>
@@ -162,11 +162,11 @@ function Ansicht({ pn, s, handy, onTeil, onZuklappen }: { pn: Pn; s: PnStand; ha
 
       {/* 2. Lernaufgaben */}
       <Schritt nummer={2} titel="Reflexion je Lernaufgabe" text={s.ziel === 'abgegeben' ? 'Hast du eine Lernaufgabe bearbeitet und abgegeben? Dann reflektiere sie hier.' : 'Erst nach der Zielvereinbarung.'}>
-        {pflicht.map((l) => <LaZeile key={l.id} la={l} status={s.la[l.id]} onPress={() => onTeil('la', l.id)} />)}
+        {pflicht.map((l) => <LaZeile key={l.id} la={l} status={s.la[l.id]} kons={s.kons[l.id]} onPress={() => onTeil('la', l.id)} />)}
         {vert.length ? (
           <>
             <Text style={styles.unter}>Vertiefungen · freiwillig, bringen einen Bonus</Text>
-            {vert.map((l) => <LaZeile key={l.id} la={l} status={s.la[l.id]} onPress={() => onTeil('la', l.id)} />)}
+            {vert.map((l) => <LaZeile key={l.id} la={l} status={s.la[l.id]} kons={s.kons[l.id]} onPress={() => onTeil('la', l.id)} />)}
           </>
         ) : null}
       </Schritt>
@@ -214,7 +214,7 @@ function Zeile({ titel, status, onPress }: { titel: string; status: TeilStatus; 
   );
 }
 
-function LaZeile({ la, status, onPress }: { la: PnLernaufgabe; status: TeilStatus; onPress: () => void }) {
+function LaZeile({ la, status, kons, onPress }: { la: PnLernaufgabe; status: TeilStatus; kons?: boolean; onPress: () => void }) {
   const v = la.stufe > 0;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`Lernaufgabe ${la.nummer}: ${la.titel}, ${STATUS[status].text}`} disabled={status === 'gesperrt'} onPress={onPress} style={({ pressed }) => [styles.zeile, status === 'gesperrt' && { opacity: 0.55 }, pressed && { backgroundColor: farben.hellgrau }]}>
@@ -223,6 +223,12 @@ function LaZeile({ la, status, onPress }: { la: PnLernaufgabe; status: TeilStatu
         <Text style={[styles.zeileTitel, { flex: 0 }]}>{la.titel}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
           <StatusPille status={status} />
+          {kons ? (
+            <View style={[styles.pille, { backgroundColor: farben.primaryZart, marginTop: 0 }]}>
+              <MaterialCommunityIcons name="presentation" size={13} color={farben.primaryDunkel} />
+              <Text style={[styles.pilleText, { color: farben.primaryDunkel }]}>zur Konsolidierung angemeldet</Text>
+            </View>
+          ) : null}
           {la.faellig ? <Text style={styles.leise}>fällig {datum(la.faellig)}</Text> : null}
         </View>
       </View>
