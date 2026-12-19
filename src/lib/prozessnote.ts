@@ -138,6 +138,8 @@ export interface Methode {
   /** Gruppe für die Auswahl */
   gruppe: 'plan' | 'grund' | 'produkt' | 'lernen' | 'organisation' | 'sonstiges';
   icon?: string;
+  /** hat in der Methodenbox ein Bewertungsraster (nötig für die Konsolidierung) */
+  raster?: boolean;
 }
 export const METHODEN_GRUPPEN: Record<Methode['gruppe'], string> = {
   plan: '',
@@ -161,19 +163,26 @@ export const METHODEN_GRUND: Methode[] = [
   { name: 'Kahoot', gruppe: 'grund', icon: '🎯' },
 ];
 
+export type BoxMethode = { titel: string; kategorie: string; icon?: string; raster?: boolean };
+/** Methoden der Methodenbox mit Bewertungsraster (Stand Dezember 2026) – nur für den Rückfall */
+const MIT_RASTER = ['Podcast', 'Screencast', 'Wissenschaftliches Poster', 'Mindmap', 'Lernübersicht', 'Cornell-Methode', 'Lernplakat', 'Flyer', 'Wandzeitung', 'Präsentation', 'Elevator Pitch', 'TED Talk', 'Netflix-Methode', 'Science Slam', 'Lösungsweg präsentieren', 'Erklärvideo', 'KI-Ergebnisse verifizieren'];
 /** Rückfall, wenn die Methodenbox nicht lesbar ist (Stand Dezember 2026) */
-export const METHODENBOX_EINGEBAUT: { titel: string; kategorie: string; icon?: string }[] = [
+export const METHODENBOX_EINGEBAUT: BoxMethode[] = [
   ['Wissenschaftliches Poster', 'produkt', '🧪'], ['Lernplakat', 'produkt', '🖍️'], ['Flyer', 'produkt', '📄'], ['Wandzeitung', 'produkt', '📰'],
   ['Screencast', 'produkt', '🖥️'], ['Elevator Pitch', 'produkt', '🛗'], ['TED Talk', 'produkt', '🎤'], ['Netflix-Methode', 'produkt', '📺'], ['Science Slam', 'produkt', '🔬'],
   ['Lernübersicht', 'lernen', '🗺️'], ['Cornell-Methode', 'lernen', '📝'], ['Lernkarten', 'lernen', '🗂️'], ['5-Schritt-Lesemethode', 'lernen', '📖'],
   ['Internetrecherche', 'lernen', '🔎'], ['KI-Ergebnisse verifizieren', 'lernen', '🤖'], ['Kanban', 'organisation', '📋'], ['Scrum', 'organisation', '🔁'],
-].map(([titel, kategorie, icon]) => ({ titel, kategorie, icon }));
+  ['Präsentation', 'produkt', '📊'], ['Erklärvideo', 'produkt', '🎬'], ['Podcast', 'produkt', '🎙️'], ['Mindmap', 'lernen', '🧠'], ['Lösungsweg präsentieren', 'produkt', '🧮'],
+].map(([titel, kategorie, icon]) => ({ titel, kategorie, icon, raster: MIT_RASTER.includes(titel) }));
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-zäöüß0-9]/g, '');
 
 /** Auswahlliste: Plan-Methode, Grundformen, Methodenbox (ohne Doppelte), Sonstiges */
-export function methodenListe(box: { titel: string; kategorie: string; icon?: string }[]): Methode[] {
+export function methodenListe(box: BoxMethode[]): Methode[] {
   const da = new Set(METHODEN_GRUND.map((m) => norm(m.name)));
+  // Grundformen bekommen das Raster ihrer Entsprechung in der Methodenbox (z. B. „Podcast“)
+  const gleich = (g: string, t: string) => norm(t) === norm(g) || (norm(g).length > 5 && norm(t).startsWith(norm(g)));
+  const grund = METHODEN_GRUND.map((g) => ({ ...g, raster: box.some((m) => m.raster && gleich(g.name, String(m.titel || ''))) }));
   // „Erklärvideo“ in der Box heißt dort z. B. „Erklärvideo“ – Präfix-Vergleich fängt Varianten wie „Präsentation (PowerPoint)“
   const doppelt = (t: string) => da.has(norm(t)) || [...da].some((d) => d.length > 5 && norm(t).startsWith(d));
   const ausBox: Methode[] = [];
@@ -182,9 +191,9 @@ export function methodenListe(box: { titel: string; kategorie: string; icon?: st
     if (!t || doppelt(t)) continue;
     const gruppe = (['produkt', 'lernen', 'organisation'].includes(m.kategorie) ? m.kategorie : 'produkt') as Methode['gruppe'];
     da.add(norm(t));
-    ausBox.push({ name: t, gruppe, icon: m.icon });
+    ausBox.push({ name: t, gruppe, icon: m.icon, raster: !!m.raster });
   }
-  return [{ name: METHODE_PLAN, gruppe: 'plan', icon: '📋' }, ...METHODEN_GRUND, ...ausBox, { name: METHODE_SONSTIGES, gruppe: 'sonstiges', icon: '➕' }];
+  return [{ name: METHODE_PLAN, gruppe: 'plan', icon: '📋' }, ...grund, ...ausBox, { name: METHODE_SONSTIGES, gruppe: 'sonstiges', icon: '➕' }];
 }
 
 // ---------- Konfiguration lesen ----------
@@ -330,11 +339,15 @@ export function pruefeReflexion(r: LaReflexion): string[] {
   return f;
 }
 /** Anmeldung zur Konsolidierung: Methode und Sozialform, bei PA/GA das Team – keine Antwort, keine Begründung */
-export function pruefeAnmeldung(r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>, wann = '', heute = ''): string[] {
+/** Für die Konsolidierung braucht die Methode ein Bewertungsraster; die Methode aus dem Plan legt die Lehrkraft selbst fest */
+export const hatRaster = (methoden: Methode[], name: string) => name === METHODE_PLAN || !!methoden.find((m) => m.name === name)?.raster;
+export const OHNE_RASTER = 'Für diese Methode gibt es in der Methodenbox kein Bewertungsraster. Sprich deine Lehrkraft an, wenn du so vorstellen möchtest – oder wähle eine Methode mit Raster.';
+export function pruefeAnmeldung(r: Pick<LaReflexion, 'methode' | 'methodeSonstiges' | 'sozialform' | 'mitWem'>, wann = '', heute = '', methoden?: Methode[]): string[] {
   const f: string[] = [];
   if (wann && heute && wann < heute) f.push('Der Wunschtermin liegt in der Vergangenheit – wähle einen anderen Tag oder „ohne Datum“.');
   if (!r.methode) f.push('Wähle die Methode, mit der du deine Lernaufgabe vorstellst.');
   else if (r.methode === METHODE_SONSTIGES && !r.methodeSonstiges.trim()) f.push('Schreib bei „Sonstiges“ dazu, welche Methode es ist.');
+  else if (methoden && !hatRaster(methoden, r.methode)) f.push(OHNE_RASTER);
   if (!r.sozialform) f.push('Wähle die Sozialform.');
   else if (r.sozialform === 'PA' && r.mitWem.length !== 1) f.push('Wähle, mit wem du die Partnerarbeit vorstellst.');
   else if (r.sozialform === 'GA' && r.mitWem.length < 2) f.push('Wähle alle aus deiner Gruppe (mindestens zwei).');

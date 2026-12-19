@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import type { Geraet } from '../../lib/layout';
 import {
-  aktuell, alleKompetenzen, alsAbschluss, alsAnmeldung, leseAnmeldung, pruefeAnmeldung, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
+  aktuell, alleKompetenzen, alsAbschluss, alsAnmeldung, hatRaster, leseAnmeldung, OHNE_RASTER, pruefeAnmeldung, ZUSTIMMUNG, type Zustimmung, alsReflexion, alsZiel, KOMPETENZBEREICHE, leererAbschluss, leereReflexion, leeresZiel,
   METHODE_PLAN, METHODE_SONSTIGES, METHODEN_GRUPPEN, offeneRueckgabe, pruefeAbschluss, pruefeReflexion, pruefeZiel, selbstnoteText, SOZIALFORMEN,
   type Abschluss, type Art, type Eintrag, type Inhalt, type LaReflexion, type Methode, type Prozessnote, type Sozialform, type Ziel,
 } from '../../lib/prozessnote';
@@ -64,7 +64,7 @@ export function TeilDialog({ pn, art, laId, eintraege, methoden, ich, geraet, on
     if (!lesen && !gesendet) speichereEntwurf(ich, pn.id, art, laId, inhalt);
   }, [inhalt, lesen, gesendet, ich, pn.id, art, laId]);
 
-  const probleme = lesen ? [] : kons ? pruefeAnmeldung(inhalt as LaReflexion, wann ?? '', heute) : art === 'ziel' ? pruefeZiel(inhalt as Ziel, pn.k) : art === 'la' ? pruefeReflexion(inhalt as LaReflexion) : pruefeAbschluss(inhalt as Abschluss, pn.k.skala);
+  const probleme = lesen ? [] : kons ? pruefeAnmeldung(inhalt as LaReflexion, wann ?? '', heute, methoden) : art === 'ziel' ? pruefeZiel(inhalt as Ziel, pn.k) : art === 'la' ? pruefeReflexion(inhalt as LaReflexion) : pruefeAbschluss(inhalt as Abschluss, pn.k.skala);
   const setze = <T extends Inhalt>(patch: Partial<T>) => { setInhalt((alt) => ({ ...(alt as T), ...patch })); setSicher(false); };
 
   const absenden = async () => {
@@ -317,8 +317,9 @@ function ReflexionForm({ pn, frage, planSozialform, r, setze, methoden, ich, les
         </View>
       )}
       <View style={styles.abschnitt}>
-        <Frage nummer={nurAnmeldung ? 1 : 2} titel={nurAnmeldung ? 'Mit welcher Methode stellst du deine Lernaufgabe vor?' : 'Methodische Arbeit: welche Methode hast du genutzt?'} />
+        <Frage nummer={nurAnmeldung ? 1 : 2} titel={nurAnmeldung ? 'Mit welcher Methode stellst du deine Lernaufgabe vor?' : 'Methodische Arbeit: welche Methode hast du genutzt?'} hilfe={nurAnmeldung ? 'Bewertet wird mit dem Raster der Methode – wähle eine mit Bewertungsraster aus der Methodenbox.' : undefined} />
         <MethodenWahl methoden={methoden} gewaehlt={r.methode ? [r.methode] : []} lesen={lesen} onWahl={(m) => setze({ methode: r.methode === m ? '' : m, ...(m === METHODE_PLAN ? { methodeWarum: '' } : {}) })} />
+        {nurAnmeldung && !lesen && r.methode && !hatRaster(methoden, r.methode) ? <Hinweis text={OHNE_RASTER} icon="clipboard-alert-outline" /> : null}
         {r.methode === METHODE_SONSTIGES ? <Textfeld lesen={lesen} label="Welche?" wert={r.methodeSonstiges} onAendern={(w) => setze({ methodeSonstiges: w })} platzhalter="z. B. Comic, Quiz, Lernvideo angeschaut …" zeilen={1} /> : null}
         {r.methode === METHODE_PLAN || nurAnmeldung ? null : <Textfeld lesen={lesen} label="Begründe knapp, warum du dich für diese Methode entschieden hast" wert={r.methodeWarum} onAendern={(w) => setze({ methodeWarum: w })} platzhalter="Warum diese Methode?" zeilen={2} />}
       </View>

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   aktuell, alsAbschluss, leererAbschluss, leereReflexion, leeresZiel, leseKonfiguration, methodenListe, METHODE_PLAN, METHODE_SONSTIGES, METHODENBOX_EINGEBAUT, offeneRueckgabe,
-  alsAnmeldung, leseAnmeldung, pruefeAbschluss, pruefeAnmeldung, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
+  alsAnmeldung, hatRaster, leseAnmeldung, OHNE_RASTER, pruefeAbschluss, pruefeAnmeldung, pruefeReflexion, pruefeZiel, saetze, stand, type Eintrag, type Prozessnote,
 } from './prozessnote.ts';
 
 const pn = (k: Record<string, unknown> = {}): Prozessnote => ({
@@ -159,4 +159,22 @@ test('Konsolidierung: Wunschtermin ist optional, aber nicht in der Vergangenheit
   assert.equal(pruefeAnmeldung(r, '2026-12-17', '2026-12-18').length, 1);
   assert.equal(leseAnmeldung({ methode: 'Podcast', wann: '21.12.' }).wann, '');
   assert.equal(leseAnmeldung({ wann: '2026-12-21' }).wann, '2026-12-21');
+});
+
+test('Konsolidierung: nur Methoden mit Bewertungsraster', () => {
+  const box = [{ titel: 'Podcast', kategorie: 'produkt', raster: true }, { titel: 'Wandzeitung', kategorie: 'produkt', raster: true }, { titel: '5-Schritt-Lesemethode', kategorie: 'lernen', raster: false }];
+  const m = methodenListe(box);
+  assert.equal(hatRaster(m, 'Podcast'), true, 'Grundform erbt das Raster der Methodenbox');
+  assert.equal(hatRaster(m, 'Wandzeitung'), true);
+  assert.equal(hatRaster(m, '5-Schritt-Lesemethode'), false);
+  assert.equal(hatRaster(m, 'Stichpunkte / Fließtext'), false);
+  assert.equal(hatRaster(m, 'Sonstiges'), false);
+  assert.equal(hatRaster(m, METHODE_PLAN), true, 'Plan-Methode entscheidet die Lehrkraft');
+  const r = { methode: '5-Schritt-Lesemethode', methodeSonstiges: '', sozialform: 'EA' as const, mitWem: [] };
+  assert.deepEqual(pruefeAnmeldung(r, '', '', m), [OHNE_RASTER]);
+  assert.deepEqual(pruefeAnmeldung({ ...r, methode: 'Wandzeitung' }, '', '', m), []);
+  assert.deepEqual(pruefeAnmeldung(r), [], 'ohne Methodenliste keine Rasterprüfung');
+  const fall = methodenListe(METHODENBOX_EINGEBAUT);
+  assert.equal(hatRaster(fall, 'Erklärvideo'), true);
+  assert.equal(hatRaster(fall, 'Lernkarten'), false);
 });
