@@ -1,5 +1,5 @@
 import { config } from './config';
-import { leseKonfiguration, METHODENBOX_EINGEBAUT, mitLa, type Art, type Eintrag, type Inhalt, type Prozessnote } from './prozessnote';
+import { leseKonfiguration, METHODENBOX_EINGEBAUT, type BoxMethode, mitLa, type Art, type Eintrag, type Inhalt, type Prozessnote } from './prozessnote';
 
 /**
  * Prozessnote in SharePoint (Microsoft Graph, delegiert, mit den Rechten der angemeldeten Person).
@@ -155,7 +155,7 @@ const methodenboxSeite = () => {
 };
 
 /** Methoden aus der Methodenbox; gelingt das nicht, die eingebaute Liste */
-export async function ladeMethodenbox(token: string): Promise<{ titel: string; kategorie: string; icon?: string }[]> {
+export async function ladeMethodenbox(token: string): Promise<BoxMethode[]> {
   const site = methodenboxSeite();
   if (!site) return METHODENBOX_EINGEBAUT;
   try {
@@ -163,11 +163,11 @@ export async function ladeMethodenbox(token: string): Promise<{ titel: string; k
     const out = items
       .map((it) => {
         const d = (json(it.fields.Daten) ?? {}) as Record<string, unknown>;
-        return { titel: text(d.titel || it.fields.Title), kategorie: text(d.kategorie) || 'produkt', icon: text(d.icon) || undefined, r: Number(it.fields.Reihenfolge ?? 999) };
+        return { titel: text(d.titel || it.fields.Title), kategorie: text(d.kategorie) || 'produkt', icon: text(d.icon) || undefined, raster: !!d.raster && typeof d.raster === 'object', r: Number(it.fields.Reihenfolge ?? 999) };
       })
       .filter((m) => m.titel)
       .sort((a, b) => a.r - b.r)
-      .map(({ titel, kategorie, icon }) => ({ titel, kategorie, icon }));
+      .map(({ titel, kategorie, icon, raster }) => ({ titel, kategorie, icon, raster }));
     return out.length ? out : METHODENBOX_EINGEBAUT;
   } catch {
     return METHODENBOX_EINGEBAUT;
